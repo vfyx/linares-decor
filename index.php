@@ -418,7 +418,7 @@ $jsProjects = array_map(fn($p) => [
   <div class="mx-auto max-w-7xl px-5 lg:px-8 py-16 grid md:grid-cols-12 gap-10">
     <div class="md:col-span-5">
       <?= logo_full($company, 'lg') ?>
-      <p class="label-mono text-stone mt-6">Toldos // Cortinas // Persianas // Manutenção</p>
+      <p class="label-mono text-stone mt-6">Instalação // Manutenção // Orçamento grátis</p>
       <p class="text-cream/60 mt-4 max-w-sm"><?= e(setting('tagline')) ?> em <?= e(setting('city')) ?>.</p>
     </div>
     <div class="md:col-span-3 label-mono text-cream/60 space-y-3">

@@ -199,7 +199,7 @@ function field(string $label, string $name, string $value, string $cls, string $
 <aside class="lg:sticky lg:top-0 lg:h-svh border-b lg:border-b-0 lg:border-r border-white/10 bg-ink-2 flex flex-col">
   <div class="p-6 border-b border-white/10 flex items-center justify-between lg:block">
     <div>
-      <?= logo_full(setting('company')) ?>
+      <?= logo_full(setting('company'), 'sm', '../') ?>
       <p class="label-mono text-[9px] text-stone mt-3 hidden lg:block">Painel administrativo</p>
     </div>
     <a href="../" target="_blank" class="lg:hidden label-mono text-cream/60">Ver site ↗</a>

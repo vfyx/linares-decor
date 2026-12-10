@@ -59,7 +59,7 @@ $pageTitle = 'Painel — ' . setting('company', 'Linares Decor');
     <div class="absolute inset-0 bg-gradient-to-t from-ink to-transparent"></div>
     <div class="absolute bottom-12 left-12">
       <p class="label-mono text-clay mb-5">Área administrativa</p>
-      <?= logo_full(setting('company', 'Linares Decor'), 'lg') ?>
+      <?= logo_full(setting('company', 'Linares Decor'), 'lg', '../') ?>
     </div>
   </div>
   <main class="flex items-center justify-center p-6">

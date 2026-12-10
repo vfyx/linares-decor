@@ -8,7 +8,7 @@ Feito em **PHP 8.1+**, **Tailwind CSS** e **JavaScript**, sem banco de dados: to
 ```
 index.php            Página do site
 assets/site.js       Galeria, filtros, lightbox, formulário → WhatsApp
-assets/logo*.svg     Logo (símbolo, versão clara e escura) e favicon
+assets/logo-linares-*.png  Logo oficial (branca e escura) e favicon
 admin/               Painel (login, trabalhos, serviços, depoimentos, informações, senha)
 includes/            Funções, logo e conteúdo inicial (seed)
 data/                Conteúdo salvo pelo painel (criado automaticamente)
