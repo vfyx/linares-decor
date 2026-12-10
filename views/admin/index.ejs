@@ -1,0 +1,350 @@
+<%
+const inputCls = 'mt-2 w-full bg-ink border border-white/15 px-4 py-3 outline-none focus:border-clay transition';
+const btnCls = 'inline-flex items-center justify-center gap-2 bg-cream text-ink px-5 py-3 label-mono font-semibold hover:bg-clay transition';
+const btnGhostCls = 'inline-flex items-center justify-center gap-2 border border-white/20 px-4 py-2.5 label-mono hover:border-cream transition';
+const cardCls = 'bg-ink-2 border border-white/10';
+%>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title><%= pageTitle %></title>
+<meta name="robots" content="noindex">
+<%- include('../partials/head') %>
+</head>
+<body class="bg-ink text-cream min-h-svh lg:grid lg:grid-cols-[260px_1fr]">
+
+<aside class="lg:sticky lg:top-0 lg:h-svh border-b lg:border-b-0 lg:border-r border-white/10 bg-ink-2 flex flex-col">
+  <div class="p-6 border-b border-white/10 flex items-center justify-between lg:block">
+    <div>
+      <%- logoFull(setting('company', 'Linares Decor')) %>
+      <p class="label-mono text-[9px] text-stone mt-3 hidden lg:block">Painel administrativo</p>
+    </div>
+    <a href="/" target="_blank" class="lg:hidden label-mono text-cream/60">Ver site ↗</a>
+  </div>
+  <nav class="flex lg:flex-col overflow-x-auto p-3 gap-1 label-mono">
+    <% Object.entries(nav).forEach(([key, label]) => { %>
+    <a href="/admin/?p=<%= key %>" class="shrink-0 px-4 py-3 <%= active === key ? 'bg-cream text-ink' : 'text-cream/70 hover:bg-white/5' %>"><%= label %></a>
+    <% }); %>
+  </nav>
+  <div class="mt-auto p-6 border-t border-white/10 hidden lg:block space-y-3 label-mono text-cream/60">
+    <a href="/" target="_blank" class="block hover:text-cream">Ver site ↗</a>
+    <a href="/admin/logout" class="block hover:text-cream">Sair (<%= adminUser %>)</a>
+  </div>
+</aside>
+
+<main class="p-5 sm:p-8 lg:p-12 max-w-6xl w-full">
+  <% flashes.forEach((f) => { %>
+  <p class="mb-4 px-4 py-3 text-sm border <%= f.type === 'err' ? 'border-red-400/40 bg-red-500/10 text-red-200' : 'border-wa/40 bg-wa/10 text-green-200' %>"><%= f.msg %></p>
+  <% }); %>
+
+<% if (page === 'dashboard') { %>
+  <p class="label-mono text-clay mb-2">Olá, <%= adminUser %></p>
+  <h1 class="font-display font-bold text-4xl mb-10">Visão geral</h1>
+  <div class="grid sm:grid-cols-3 gap-4 mb-10">
+    <% [['Trabalhos publicados', projects.length, 'projects'], ['Serviços', services.length, 'services'], ['Depoimentos', testimonials.length, 'testimonials']].forEach(([l, n, pKey]) => { %>
+    <a href="/admin/?p=<%= pKey %>" class="<%= cardCls %> p-6 hover:border-clay transition">
+      <p class="font-display text-5xl font-bold"><%= n %></p>
+      <p class="label-mono text-stone mt-2"><%= l %></p>
+    </a>
+    <% }); %>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    <a href="/admin/?p=project" class="<%= cardCls %> p-8 hover:border-clay transition group">
+      <p class="label-mono text-clay mb-3">Ação rápida</p>
+      <p class="font-display text-2xl font-bold">+ Adicionar novo trabalho</p>
+      <p class="text-cream/60 mt-2 text-sm">Envie as fotos de um serviço concluído para aparecer na galeria do site.</p>
+    </a>
+    <a href="/admin/?p=settings" class="<%= cardCls %> p-8 hover:border-clay transition">
+      <p class="label-mono text-clay mb-3">Ação rápida</p>
+      <p class="font-display text-2xl font-bold">Editar informações</p>
+      <p class="text-cream/60 mt-2 text-sm">Telefone, WhatsApp, endereço, horário, textos e fotos da página inicial, aviso no topo.</p>
+    </a>
+  </div>
+
+<% } else if (page === 'projects') { %>
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <div><p class="label-mono text-clay mb-2">Galeria</p><h1 class="font-display font-bold text-4xl">Trabalhos</h1></div>
+    <a href="/admin/?p=project" class="<%= btnCls %>">+ Novo trabalho</a>
+  </div>
+  <% if (projects.length === 0) { %><p class="<%= cardCls %> p-10 text-center text-cream/60">Nenhum trabalho ainda. Clique em “Novo trabalho”.</p><% } %>
+  <div class="grid gap-3">
+    <% projects.forEach((p) => { %>
+    <div class="<%= cardCls %> flex items-center gap-4 p-3 pr-4">
+      <a href="/admin/?p=project&id=<%= encodeURIComponent(p.id) %>" class="shrink-0 size-20 bg-ink overflow-hidden">
+        <% if (p.images && p.images[0]) { %><img src="<%= imgUrl(p.images[0]) %>" alt="" class="size-full object-cover"><% } %>
+      </a>
+      <div class="flex-1 min-w-0">
+        <a href="/admin/?p=project&id=<%= encodeURIComponent(p.id) %>" class="font-semibold hover:text-clay block truncate"><%= p.title %></a>
+        <p class="label-mono text-stone mt-1"><%= cats[p.category] || 'Outros' %> · <%= (p.images || []).length %> foto(s) · <%= formatDateBr(p.date) %></p>
+      </div>
+      <form method="post" action="/admin/"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="toggle_featured"><input type="hidden" name="id" value="<%= p.id %>">
+        <button title="Destaque na página inicial" class="label-mono px-3 py-2 border <%= p.featured ? 'border-clay text-clay' : 'border-white/15 text-cream/40' %>">★ <span class="hidden sm:inline">Destaque</span></button>
+      </form>
+      <a href="/admin/?p=project&id=<%= encodeURIComponent(p.id) %>" class="<%= btnGhostCls %>">Editar</a>
+    </div>
+    <% }); %>
+  </div>
+
+<% } else if (page === 'project') { %>
+  <a href="/admin/?p=projects" class="label-mono text-cream/60 hover:text-cream">← Trabalhos</a>
+  <h1 class="font-display font-bold text-4xl mt-3 mb-8"><%= currentProject.id ? 'Editar trabalho' : 'Novo trabalho' %></h1>
+
+  <form method="post" action="/admin/" enctype="multipart/form-data" class="grid lg:grid-cols-5 gap-6">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="action" value="save_project">
+    <input type="hidden" name="id" value="<%= currentProject.id %>">
+    <div class="lg:col-span-3 <%= cardCls %> p-6 space-y-5">
+      <%- field('Título', 'title', currentProject.title, inputCls) %>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <label class="block"><span class="label-mono text-stone">Categoria</span>
+          <select name="category" class="<%= inputCls %>">
+            <% Object.entries(cats).forEach(([k, l]) => { %><option value="<%= k %>" <%= currentProject.category === k ? 'selected' : '' %>><%= l %></option><% }); %>
+          </select></label>
+        <%- field('Data', 'date', currentProject.date, inputCls, 'date') %>
+      </div>
+      <%- field('Local', 'location', currentProject.location, inputCls, 'text', 'Ex.: Itanhaém, SP') %>
+      <%- field('Descrição', 'description', currentProject.description, inputCls, 'textarea') %>
+      <label class="flex items-center gap-3 cursor-pointer">
+        <input type="checkbox" name="featured" value="1" <%= currentProject.featured ? 'checked' : '' %> class="size-5 accent-[#b8794f]">
+        <span>Mostrar em <strong>destaque</strong> na página inicial</span>
+      </label>
+    </div>
+
+    <div class="lg:col-span-2 <%= cardCls %> p-6">
+      <p class="label-mono text-stone mb-3">Fotos <span class="normal-case tracking-normal">(a primeira é a capa)</span></p>
+      <div id="imgList" class="grid grid-cols-2 gap-3 mb-4">
+        <% (currentProject.images || []).forEach((src) => { %>
+        <div class="img-item relative group aspect-square bg-ink overflow-hidden">
+          <input type="hidden" name="images_keep[]" value="<%= src %>">
+          <img src="<%= imgUrl(src) %>" alt="" class="size-full object-cover">
+          <span class="cover-tag absolute top-2 left-2 bg-clay text-ink label-mono text-[9px] px-2 py-0.5 hidden">Capa</span>
+          <div class="absolute inset-x-0 bottom-0 flex bg-ink/85 label-mono text-[10px]">
+            <button type="button" class="js-cover flex-1 py-2 hover:bg-cream hover:text-ink">Capa</button>
+            <button type="button" class="js-remove flex-1 py-2 hover:bg-red-500">Remover</button>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+      <label class="block border border-dashed border-white/25 hover:border-clay p-6 text-center cursor-pointer transition">
+        <input id="newImages" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="sr-only">
+        <span class="label-mono">+ Adicionar fotos</span>
+        <span class="block text-xs text-stone mt-1">JPG, PNG ou WEBP, até 8 MB cada</span>
+      </label>
+      <div id="newPreview" class="grid grid-cols-3 gap-2 mt-3"></div>
+    </div>
+
+    <div class="lg:col-span-5 flex flex-wrap gap-3 justify-between">
+      <button class="<%= btnCls %>">Salvar trabalho</button>
+    </div>
+  </form>
+  <% if (currentProject.id) { %>
+  <form method="post" action="/admin/" class="mt-4 js-confirm-form">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="delete_project"><input type="hidden" name="id" value="<%= currentProject.id %>">
+    <button type="submit" data-confirm-label="Clique novamente para confirmar exclusão" class="label-mono text-red-300/80 hover:text-red-300">Excluir trabalho</button>
+  </form>
+  <% } %>
+
+<% } else if (page === 'services') { %>
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <div><p class="label-mono text-clay mb-2">Página inicial</p><h1 class="font-display font-bold text-4xl">Serviços</h1></div>
+    <a href="/admin/?p=services&id=new#form" class="<%= btnCls %>">+ Novo serviço</a>
+  </div>
+  <div class="grid gap-3 mb-10">
+    <% services.forEach((sv) => { %>
+    <div class="<%= cardCls %> flex items-center gap-4 p-3 pr-4">
+      <div class="shrink-0 size-16 bg-ink overflow-hidden"><% if (sv.image) { %><img src="<%= imgUrl(sv.image) %>" alt="" class="size-full object-cover"><% } %></div>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold truncate"><%= sv.title %></p>
+        <p class="label-mono text-stone mt-1 truncate">Ordem <%= Number(sv.order) || 0 %> · <%= sv.subtitle %></p>
+      </div>
+      <a href="/admin/?p=services&id=<%= encodeURIComponent(sv.id) %>#form" class="<%= btnGhostCls %>">Editar</a>
+    </div>
+    <% }); %>
+  </div>
+  <% if (currentService) { %>
+  <form id="form" method="post" action="/admin/" enctype="multipart/form-data" class="<%= cardCls %> p-6 grid md:grid-cols-3 gap-6">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="save_service"><input type="hidden" name="id" value="<%= currentService.id %>">
+    <div class="md:col-span-2 space-y-5">
+      <p class="font-display text-2xl font-bold"><%= currentService.id ? 'Editar: ' + currentService.title : 'Novo serviço' %></p>
+      <div class="grid sm:grid-cols-[1fr_120px] gap-5">
+        <%- field('Nome do serviço', 'title', currentService.title, inputCls) %>
+        <%- field('Ordem', 'order', String(currentService.order), inputCls, 'number') %>
+      </div>
+      <%- field('Subtítulo', 'subtitle', currentService.subtitle, inputCls) %>
+      <%- field('Descrição', 'text', currentService.text, inputCls, 'textarea') %>
+    </div>
+    <div>
+      <p class="label-mono text-stone mb-2">Foto</p>
+      <% if (currentService.image) { %>
+      <img src="<%= imgUrl(currentService.image) %>" alt="" class="w-full aspect-[4/3] object-cover mb-3">
+      <label class="flex items-center gap-2 text-sm mb-3"><input type="checkbox" name="remove_image" value="1"> Remover foto</label>
+      <% } %>
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm file:mr-3 file:border-0 file:bg-cream file:text-ink file:px-4 file:py-2 file:font-mono file:text-xs file:uppercase">
+    </div>
+    <div class="md:col-span-3 flex flex-wrap items-center gap-4">
+      <button class="<%= btnCls %>">Salvar serviço</button>
+      <a href="/admin/?p=services" class="label-mono text-cream/60 hover:text-cream">Cancelar</a>
+    </div>
+  </form>
+  <% if (currentService.id) { %>
+  <form method="post" action="/admin/" class="mt-4 js-confirm-form">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="delete_service"><input type="hidden" name="id" value="<%= currentService.id %>">
+    <button type="submit" data-confirm-label="Clique novamente para excluir serviço" class="label-mono text-red-300/80 hover:text-red-300">Excluir serviço</button>
+  </form>
+  <% } } %>
+
+<% } else if (page === 'testimonials') { %>
+  <p class="label-mono text-clay mb-2">Página inicial</p>
+  <h1 class="font-display font-bold text-4xl mb-3">Depoimentos</h1>
+  <p class="text-cream/60 mb-8 max-w-2xl">Adicione comentários reais de clientes (por exemplo, avaliações do Google ou mensagens que eles autorizaram). A seção só aparece no site quando houver pelo menos um depoimento.</p>
+  <div class="grid lg:grid-cols-2 gap-6">
+    <form method="post" action="/admin/" class="<%= cardCls %> p-6 space-y-5 self-start">
+      <input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="save_testimonial"><input type="hidden" name="id" value="<%= currentTestimonial.id %>">
+      <p class="font-display text-2xl font-bold"><%= currentTestimonial.id ? 'Editar depoimento' : 'Novo depoimento' %></p>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <%- field('Nome do cliente', 'name', currentTestimonial.name, inputCls) %>
+        <%- field('Bairro / cidade', 'place', currentTestimonial.place, inputCls) %>
+      </div>
+      <%- field('Depoimento', 'text', currentTestimonial.text, inputCls, 'textarea') %>
+      <label class="block"><span class="label-mono text-stone">Nota</span>
+        <select name="rating" class="<%= inputCls %>"><% for (let r = 5; r >= 1; r--) { %><option value="<%= r %>" <%= Number(currentTestimonial.rating) === r ? 'selected' : '' %>><%= '★'.repeat(r) %></option><% } %></select></label>
+      <div class="flex gap-4 items-center"><button class="<%= btnCls %>">Salvar</button><% if (currentTestimonial.id) { %><a href="/admin/?p=testimonials" class="label-mono text-cream/60">Cancelar</a><% } %></div>
+    </form>
+    <div class="space-y-3">
+      <% if (testimonials.length === 0) { %><p class="<%= cardCls %> p-8 text-cream/50 text-center">Nenhum depoimento ainda.</p><% } %>
+      <% testimonials.forEach((tt) => { %>
+      <div class="<%= cardCls %> p-5">
+        <p class="text-clay text-sm"><%= '★'.repeat(Math.max(1, Math.min(5, Number(tt.rating) || 5))) %></p>
+        <p class="text-cream/80 my-2">“<%= tt.text %>”</p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="label-mono text-stone"><%= tt.name %><%= tt.place ? ' · ' + tt.place : '' %></p>
+          <div class="flex gap-2">
+            <a href="/admin/?p=testimonials&id=<%= encodeURIComponent(tt.id) %>" class="<%= btnGhostCls %>">Editar</a>
+            <form method="post" action="/admin/" class="js-confirm-form"><input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="delete_testimonial"><input type="hidden" name="id" value="<%= tt.id %>"><button type="submit" data-confirm-label="Confirmar?" class="<%= btnGhostCls %> text-red-300">Excluir</button></form>
+          </div>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+
+<% } else if (page === 'settings') { %>
+  <p class="label-mono text-clay mb-2">Site</p>
+  <h1 class="font-display font-bold text-4xl mb-8">Informações do site</h1>
+  <form method="post" action="/admin/" enctype="multipart/form-data" class="space-y-6">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="save_settings">
+
+    <section class="<%= cardCls %> p-6">
+      <p class="font-display text-xl font-bold mb-5">Aviso no topo do site</p>
+      <%- field('Texto do aviso (deixe vazio para esconder)', 'notice', s.notice || '', inputCls, 'text', 'Ex.: Férias coletivas — voltamos dia 20/01. Atendimento pelo WhatsApp normalmente.') %>
+    </section>
+
+    <section class="<%= cardCls %> p-6 grid md:grid-cols-2 gap-5">
+      <p class="md:col-span-2 font-display text-xl font-bold">Empresa e contato</p>
+      <%- field('Nome da empresa', 'company', s.company || '', inputCls) %>
+      <%- field('Frase curta', 'tagline', s.tagline || '', inputCls) %>
+      <%- field('WhatsApp (com DDD)', 'whatsapp', s.whatsapp || '', inputCls, 'text', 'Só números. Ex.: 13997455425') %>
+      <%- field('Telefone exibido', 'phone', s.phone || '', inputCls) %>
+      <%- field('Endereço', 'address', s.address || '', inputCls) %>
+      <%- field('Cidade / CEP', 'city', s.city || '', inputCls) %>
+      <%- field('Horário de funcionamento', 'hours', s.hours || '', inputCls) %>
+      <%- field('E-mail (opcional)', 'email', s.email || '', inputCls, 'email') %>
+      <%- field('Link do Instagram (opcional)', 'instagram', s.instagram || '', inputCls, 'url') %>
+      <%- field('Link do Facebook (opcional)', 'facebook', s.facebook || '', inputCls, 'url') %>
+      <div class="md:col-span-2"><%- field('Mensagem padrão do WhatsApp', 'wa_default_message', s.wa_default_message || '', inputCls) %></div>
+    </section>
+
+    <section class="<%= cardCls %> p-6 grid md:grid-cols-2 gap-5">
+      <p class="md:col-span-2 font-display text-xl font-bold">Topo da página (hero)</p>
+      <%- field('Título — linha 1', 'hero_title_1', s.hero_title_1 || '', inputCls) %>
+      <%- field('Título — linha 2 (vazada)', 'hero_title_2', s.hero_title_2 || '', inputCls) %>
+      <%- field('Faixa superior (região)', 'region', s.region || '', inputCls) %>
+      <div></div>
+      <div class="md:col-span-2"><%- field('Texto de apresentação', 'hero_subtitle', s.hero_subtitle || '', inputCls, 'textarea') %></div>
+      <% for (let n = 1; n <= 3; n++) { %>
+      <div class="grid grid-cols-2 gap-3 md:col-span-2 lg:col-span-1">
+        <%- field('Número ' + n, 'stat' + n + '_value', s['stat' + n + '_value'] || '', inputCls) %>
+        <%- field('Legenda ' + n, 'stat' + n + '_label', s['stat' + n + '_label'] || '', inputCls) %>
+      </div>
+      <% } %>
+      <div class="md:col-span-2">
+        <p class="label-mono text-stone mb-2">Foto de fundo</p>
+        <div class="flex flex-wrap items-center gap-4">
+          <% if (s.hero_image) { %><img src="<%= imgUrl(s.hero_image) %>" alt="" class="h-24 aspect-video object-cover"><% } %>
+          <input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp" class="text-sm file:mr-3 file:border-0 file:bg-cream file:text-ink file:px-4 file:py-2 file:font-mono file:text-xs file:uppercase">
+        </div>
+      </div>
+    </section>
+
+    <section class="<%= cardCls %> p-6 grid md:grid-cols-2 gap-5">
+      <p class="md:col-span-2 font-display text-xl font-bold">Sobre a empresa</p>
+      <div class="md:col-span-2"><%- field('Título', 'about_title', s.about_title || '', inputCls) %></div>
+      <div class="md:col-span-2"><%- field('Texto', 'about_text', s.about_text || '', inputCls, 'textarea') %></div>
+      <div class="md:col-span-2"><%- field('Frase em destaque', 'about_quote', s.about_quote || '', inputCls) %></div>
+      <div class="md:col-span-2">
+        <p class="label-mono text-stone mb-2">Foto</p>
+        <div class="flex flex-wrap items-center gap-4">
+          <% if (s.about_image) { %><img src="<%= imgUrl(s.about_image) %>" alt="" class="h-24 aspect-[4/5] object-cover"><% } %>
+          <input type="file" name="about_image" accept="image/jpeg,image/png,image/webp" class="text-sm file:mr-3 file:border-0 file:bg-cream file:text-ink file:px-4 file:py-2 file:font-mono file:text-xs file:uppercase">
+        </div>
+      </div>
+    </section>
+
+    <div class="sticky bottom-4"><button class="<%= btnCls %> shadow-2xl">Salvar alterações</button></div>
+  </form>
+
+<% } else if (page === 'account') { %>
+  <p class="label-mono text-clay mb-2">Segurança</p>
+  <h1 class="font-display font-bold text-4xl mb-8">Acesso ao painel</h1>
+  <form method="post" action="/admin/" class="<%= cardCls %> p-6 space-y-5 max-w-md">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="change_password">
+    <%- field('Usuário', 'user', adminUser, inputCls) %>
+    <%- field('Senha atual', 'current', '', inputCls, 'password') %>
+    <%- field('Nova senha (mín. 8 caracteres)', 'new', '', inputCls, 'password') %>
+    <%- field('Repita a nova senha', 'new2', '', inputCls, 'password') %>
+    <button class="<%= btnCls %>">Atualizar acesso</button>
+  </form>
+  <a href="/admin/logout" class="inline-block mt-8 label-mono text-cream/60 hover:text-cream lg:hidden">Sair</a>
+
+<% } else { %>
+  <p>Página não encontrada. <a class="underline" href="/admin/?p=dashboard">Voltar</a></p>
+<% } %>
+</main>
+
+<script>
+  // Fotos do trabalho: definir capa, remover, pré-visualizar novas.
+  const list = document.getElementById('imgList');
+  const markCover = () => list?.querySelectorAll('.img-item').forEach((el, i) => el.querySelector('.cover-tag').classList.toggle('hidden', i !== 0));
+  list?.addEventListener('click', e => {
+    const item = e.target.closest('.img-item');
+    if (!item) return;
+    if (e.target.closest('.js-remove')) item.remove();
+    if (e.target.closest('.js-cover')) list.prepend(item);
+    markCover();
+  });
+  markCover();
+  document.getElementById('newImages')?.addEventListener('change', e => {
+    const box = document.getElementById('newPreview');
+    box.innerHTML = '';
+    [...e.target.files].forEach(f => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.className = 'aspect-square object-cover w-full';
+      box.append(img);
+    });
+  });
+  // Confirmação em dois cliques (funciona mesmo dentro de iframes sem window.confirm).
+  document.querySelectorAll('.js-confirm-form').forEach(form => {
+    form.addEventListener('submit', e => {
+      const btn = form.querySelector('button[data-confirm-label]');
+      if (!btn || btn.dataset.armed === '1') return;
+      e.preventDefault();
+      btn.dataset.armed = '1';
+      btn.textContent = btn.dataset.confirmLabel;
+      btn.classList.add('text-red-300', 'underline');
+      setTimeout(() => { delete btn.dataset.armed; }, 5000);
+    });
+  });
+</script>
+</body>
+</html>

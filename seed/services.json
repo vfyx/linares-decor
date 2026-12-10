@@ -25,26 +25,26 @@
     },
     {
         "id": "s4",
-        "title": "Manutenção de Cortinas",
-        "subtitle": "Trilhos, varões, ganchos e ajustes",
-        "text": "Troca de trilhos, varões, ganchos e deslizantes, ajuste de altura e barra, reinstalação e reparos para sua cortina voltar a correr leve e cair bonita.",
-        "image": "uploads/ig-cortina-wave-quarto.webp",
+        "title": "Tapeçaria",
+        "subtitle": "Estofados, almofadas e reforma",
+        "text": "Reforma e troca de tecido de sofás, cadeiras, poltronas e cabeceiras. Almofadas e estofados feitos sob medida.",
+        "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1600&q=80&auto=format&fit=crop",
         "order": 4
     },
     {
         "id": "s5",
-        "title": "Manutenção de Persianas",
-        "subtitle": "Cordões, correntes, comandos e lâminas",
-        "text": "Troca de cordões, correntes, comandos, molas e lâminas, regulagem e reparo de persianas rolô, double vision, horizontais e verticais.",
-        "image": "uploads/ig-persiana-screen-solar.webp",
+        "title": "Instalação",
+        "subtitle": "Equipe própria",
+        "text": "Instalação limpa e precisa feita pela nossa equipe, com acabamento cuidadoso e orientação de uso e limpeza.",
+        "image": "uploads/ig-toldo-cortina-visor-1.webp",
         "order": 5
     },
     {
         "id": "s6",
-        "title": "Manutenção de Toldos",
-        "subtitle": "Lonas, braços, visores e estrutura",
-        "text": "Troca de lona e de visor, reparo de braços e mecanismos, ajustes na estrutura e reinstalação, para o toldo continuar protegendo do sol e da chuva.",
-        "image": "uploads/ig-toldo-cortina-visor-1.webp",
+        "title": "Manutenção & Conserto",
+        "subtitle": "Cortinas, persianas e toldos",
+        "text": "Troca de cordões, comandos, trilhos e lonas, ajustes e reparos para seus produtos voltarem a funcionar como novos.",
+        "image": "https://images.unsplash.com/photo-1484101403633-562f891dc89a?w=1600&q=80&auto=format&fit=crop",
         "order": 6
     }
 ]

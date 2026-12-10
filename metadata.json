@@ -1,0 +1,8 @@
+{
+  "name": "Linares Decor",
+  "description": "Toldos, cortinas, persianas e tapeçaria sob medida em Itanhaém e Litoral Sul SP, com galeria de trabalhos, orçamento via WhatsApp e painel administrativo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

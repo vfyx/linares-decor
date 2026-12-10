@@ -1,45 +1,35 @@
 # Site Linares Decor
 
 Site institucional com galeria de trabalhos, botões de WhatsApp e painel administrativo.
-Feito em **PHP 8.1+**, **Tailwind CSS** e **JavaScript**, sem banco de dados: todo o conteúdo fica na pasta `data/`.
+Executado em **Node.js 22**, **Express**, **EJS**, **Tailwind CSS** e **JavaScript**, armazenando o conteúdo em arquivos JSON na pasta `data/`.
 
 ## Estrutura
 
 ```
-index.php            Página do site
-assets/site.js       Galeria, filtros, lightbox, formulário → WhatsApp
-assets/logo-linares-*.png  Logo oficial (branca e escura) e favicon
-admin/               Painel (login, trabalhos, serviços, depoimentos, informações, senha)
-includes/            Funções, logo e conteúdo inicial (seed)
+server.ts            Servidor Express (site público, painel administrativo, uploads e autenticação)
+src/store.ts         Leitura/gravação de dados JSON, validações de imagem e utilitários
+views/               Templates EJS (site público e painel administrativo)
+assets/site.js       Galeria, filtros, lightbox e formulário → WhatsApp
+assets/logo*.svg     Logo (símbolo, versão clara e escura) e favicon
+seed/                Conteúdo inicial carregado automaticamente na primeira execução
 data/                Conteúdo salvo pelo painel (criado automaticamente)
-uploads/             Fotos enviadas pelo painel
+uploads/             Fotos do portfólio e envios do painel
 ```
 
-## Como publicar
+## Como rodar
 
-1. Envie a pasta inteira para a hospedagem (Hostinger, HostGator, Locaweb etc.) com PHP 8.1 ou superior.
-2. A pasta `data/` e a pasta `uploads/` precisam ter permissão de escrita (755 ou 775).
-3. Acesse `seudominio.com.br/admin/`. No **primeiro acesso** o painel pede para criar usuário e senha.
-
-## Rodar no computador
-
+```bash
+npm install
+npm run dev
 ```
-php -S 127.0.0.1:8093 -t linares-decor
-```
-Depois abra http://127.0.0.1:8093
+
+O servidor inicia na porta `3000` (`http://0.0.0.0:3000`).
 
 ## Usando o painel
 
+- Acesse `/admin/`. No **primeiro acesso**, o painel pede para criar usuário e senha.
 - **Trabalhos**: adicione fotos de serviços concluídos, escolha categoria, a foto de capa e se aparece em destaque.
 - **Serviços**: textos e fotos dos cards de serviço (cortinas, persianas, toldos...).
 - **Depoimentos**: só aparecem no site quando houver pelo menos um.
-- **Informações do site**: WhatsApp, telefone, endereço, horário, textos, fotos do topo e “Sobre”, e o **aviso no topo** (ex.: férias).
+- **Informações do site**: WhatsApp, telefone, endereço, horário, textos, fotos do topo e "Sobre", e o **aviso no topo**.
 - **Acesso**: troca de usuário e senha.
-
-As fotos que vêm de exemplo são do banco Unsplash: troque pelas fotos reais dos trabalhos.
-
-## Observações técnicas
-
-- Os dados ficam em `data/*.json.php`, que o navegador não consegue abrir mesmo em servidores sem `.htaccess`.
-- `uploads/.htaccess` impede executar scripts enviados; o painel aceita só JPG, PNG e WEBP até 8 MB e reduz fotos grandes para 2000 px.
-- O Tailwind é carregado via CDN (`@tailwindcss/browser`). Para máxima performance em produção, dá para gerar um CSS compilado com o Tailwind CLI.

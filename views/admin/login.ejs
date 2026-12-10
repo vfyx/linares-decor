@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title><%= pageTitle %></title>
+<meta name="robots" content="noindex">
+<%- include('../partials/head') %>
+</head>
+<body class="bg-ink text-cream min-h-svh grid lg:grid-cols-2">
+  <div class="hidden lg:block relative">
+    <% if (setting('hero_image')) { %>
+    <img src="<%= imgUrl(setting('hero_image')) %>" onerror="this.remove()" alt="" class="absolute inset-0 size-full object-cover opacity-60">
+    <% } %>
+    <div class="absolute inset-0 bg-gradient-to-t from-ink to-transparent"></div>
+    <div class="absolute bottom-12 left-12">
+      <p class="label-mono text-clay mb-5">Área administrativa</p>
+      <%- logoFull(setting('company', 'Linares Decor'), 'lg') %>
+    </div>
+  </div>
+  <main class="flex items-center justify-center p-6">
+    <form method="post" action="/admin/login" class="w-full max-w-sm">
+      <input type="hidden" name="csrf" value="<%= csrfToken %>">
+      <p class="label-mono text-clay mb-3"><%= setup ? 'Primeiro acesso' : 'Entrar' %></p>
+      <h1 class="font-display font-bold text-3xl mb-2"><%= setup ? 'Crie o acesso do painel' : 'Painel de conteúdo' %></h1>
+      <p class="text-cream/60 mb-8 text-sm"><%= setup ? 'Defina o usuário e a senha que serão usados para gerenciar o site.' : 'Gerencie trabalhos, serviços e informações do site.' %></p>
+      <% if (error) { %><p class="mb-6 border border-red-400/40 bg-red-500/10 text-red-200 px-4 py-3 text-sm"><%= error %></p><% } %>
+      <label class="block mb-5"><span class="label-mono text-stone">Usuário</span>
+        <input name="user" required autocomplete="username" value="<%= userInput %>" class="mt-2 w-full bg-ink-2 border border-white/15 px-4 py-3 outline-none focus:border-clay"></label>
+      <label class="block mb-5"><span class="label-mono text-stone">Senha</span>
+        <input type="password" name="pass" required autocomplete="<%= setup ? 'new-password' : 'current-password' %>" class="mt-2 w-full bg-ink-2 border border-white/15 px-4 py-3 outline-none focus:border-clay"></label>
+      <% if (setup) { %>
+      <label class="block mb-5"><span class="label-mono text-stone">Repita a senha</span>
+        <input type="password" name="pass2" required autocomplete="new-password" class="mt-2 w-full bg-ink-2 border border-white/15 px-4 py-3 outline-none focus:border-clay"></label>
+      <% } %>
+      <button class="w-full bg-cream text-ink py-3.5 label-mono font-semibold hover:bg-clay transition mt-2"><%= setup ? 'Criar acesso' : 'Entrar' %></button>
+      <a href="/" class="block text-center label-mono text-cream/50 hover:text-cream mt-6">← Voltar ao site</a>
+    </form>
+  </main>
+</body>
+</html>

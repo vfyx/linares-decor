@@ -1,52 +1,14 @@
-<?php
-require __DIR__ . '/includes/bootstrap.php';
-
-$s = settings();
-$services = load_data('services');
-usort($services, fn($a, $b) => ($a['order'] ?? 0) <=> ($b['order'] ?? 0));
-$projects = load_data('projects');
-usort($projects, fn($a, $b) => strcmp($b['date'] ?? '', $a['date'] ?? ''));
-$featured = array_values(array_filter($projects, fn($p) => !empty($p['featured']) && !empty($p['images'])));
-if (!$featured) $featured = array_slice(array_values(array_filter($projects, fn($p) => !empty($p['images']))), 0, 3);
-$testimonials = load_data('testimonials');
-$cats = categories();
-$catCount = [];
-foreach ($projects as $p) $catCount[$p['category']] = ($catCount[$p['category']] ?? 0) + 1;
-
-$waDefault = setting('wa_default_message', 'Olá! Vim pelo site e gostaria de fazer um orçamento.');
-$company = setting('company', 'Linares Decor');
-$mapQuery = setting('address') . ', ' . setting('city');
-$pageTitle = $company . ' | ' . setting('tagline');
-
-// Dados enviados ao JavaScript (galeria, filtros, lightbox).
-$jsProjects = array_map(fn($p) => [
-    'id' => $p['id'],
-    'title' => $p['title'],
-    'category' => $p['category'],
-    'categoryLabel' => $cats[$p['category']] ?? 'Outros',
-    'location' => $p['location'] ?? '',
-    'description' => $p['description'] ?? '',
-    'images' => array_map('img_url', $p['images'] ?? []),
-], $projects);
-?>
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<title><?= e($pageTitle) ?></title>
-<meta name="description" content="<?= e($company) ?> em <?= e(setting('city')) ?>: <?= e(setting('tagline')) ?>. Orçamento pelo WhatsApp <?= e(setting('phone')) ?>.">
-<meta property="og:title" content="<?= e($pageTitle) ?>">
-<meta property="og:description" content="<?= e(setting('hero_subtitle')) ?>">
-<?php if (setting('hero_image')): ?><meta property="og:image" content="<?= e(img_url(setting('hero_image'))) ?>"><?php endif; ?>
-<?php include __DIR__ . '/includes/head.php'; ?>
+<title><%= pageTitle %></title>
+<meta name="description" content="<%= company %> em <%= setting('city') %>: <%= setting('tagline') %>. Orçamento pelo WhatsApp <%= setting('phone') %>.">
+<meta property="og:title" content="<%= pageTitle %>">
+<meta property="og:description" content="<%= setting('hero_subtitle') %>">
+<% if (setting('hero_image')) { %><meta property="og:image" content="<%= imgUrl(setting('hero_image')) %>"><% } %>
+<%- include('partials/head') %>
 <script type="application/ld+json">
-<?= json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'HomeGoodsStore',
-    'name' => $company,
-    'telephone' => setting('phone'),
-    'address' => ['@type' => 'PostalAddress', 'streetAddress' => setting('address'), 'addressLocality' => 'Itanhaém', 'addressRegion' => 'SP', 'postalCode' => '11740-000', 'addressCountry' => 'BR'],
-    'openingHours' => 'Mo-Sa 09:00-17:00',
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+<%- safeJson(jsonLd) %>
 </script>
 <style>
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -63,15 +25,15 @@ $jsProjects = array_map(fn($p) => [
 </head>
 <body class="bg-ink text-cream overflow-x-clip selection:bg-clay selection:text-ink">
 
-<?php if (setting('notice')): ?>
-<div class="bg-clay text-ink text-center text-sm font-medium px-4 py-2 relative z-50"><?= e(setting('notice')) ?></div>
-<?php endif; ?>
+<% if (setting('notice')) { %>
+<div class="bg-clay text-ink text-center text-sm font-medium px-4 py-2 relative z-50"><%= setting('notice') %></div>
+<% } %>
 
 <!-- ============ CABEÇALHO ============ -->
 <header id="topo" class="sticky top-0 z-40 border-b border-white/10 bg-ink/85 backdrop-blur-md">
   <div class="mx-auto max-w-7xl px-5 lg:px-8 h-16 flex items-center justify-between gap-6">
-    <a href="#inicio" class="hover:opacity-85 transition" aria-label="<?= e($company) ?> — início">
-      <?= logo_full($company) ?>
+    <a href="#inicio" class="hover:opacity-85 transition" aria-label="<%= company %> — início">
+      <%- logoFull(company) %>
     </a>
     <nav class="hidden lg:flex items-center gap-7 label-mono text-cream/70 whitespace-nowrap">
       <a href="#servicos" class="hover:text-cream transition">Serviços</a>
@@ -81,7 +43,7 @@ $jsProjects = array_map(fn($p) => [
       <a href="#contato" class="hover:text-cream transition">Contato</a>
     </nav>
     <div class="flex items-center gap-3">
-      <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 bg-cream text-ink px-4 py-2.5 label-mono font-medium hover:bg-clay transition">
+      <a href="<%= waLink(waDefault) %>" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 bg-cream text-ink px-4 py-2.5 label-mono font-medium hover:bg-clay transition">
         <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.3zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.4z"/></svg>
         Orçamento
       </a>
@@ -102,31 +64,31 @@ $jsProjects = array_map(fn($p) => [
 <main>
 <!-- ============ HERO ============ -->
 <section id="inicio" class="relative min-h-[calc(100svh-4rem)] flex flex-col overflow-hidden grain">
-  <?php if (setting('hero_image')): ?>
-  <img src="<?= e(img_url(setting('hero_image'))) ?>" alt="" class="kenburns absolute inset-0 size-full object-cover" fetchpriority="high">
-  <?php endif; ?>
+  <% if (setting('hero_image')) { %>
+  <img src="<%= imgUrl(setting('hero_image')) %>" alt="" class="kenburns absolute inset-0 size-full object-cover" fetchpriority="high">
+  <% } %>
   <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/30"></div>
   <div class="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/20 to-transparent"></div>
 
   <div class="relative border-b border-white/10">
     <div class="mx-auto max-w-7xl px-5 lg:px-8 py-3 flex flex-wrap gap-x-6 gap-y-1 label-mono text-cream/60">
-      <span><?= e(setting('region')) ?></span>
+      <span><%= setting('region') %></span>
       <span class="hidden sm:inline text-cream/25">|</span>
       <span class="hidden sm:inline">Projeto, produção e instalação</span>
-      <span class="ml-auto hidden md:inline"><?= e(setting('hours')) ?></span>
+      <span class="ml-auto hidden md:inline"><%= setting('hours') %></span>
     </div>
   </div>
 
   <div class="relative flex-1 mx-auto w-full max-w-7xl px-5 lg:px-8 flex flex-col justify-end pb-14 pt-24">
     <p class="label-mono text-clay mb-6 reveal">Decoração sob medida no litoral paulista</p>
     <h1 class="font-display font-extrabold leading-[0.86] tracking-tight text-[clamp(3.4rem,13vw,11rem)] reveal">
-      <?= e(setting('hero_title_1', 'LINARES')) ?><br>
-      <span class="text-transparent [-webkit-text-stroke:1.5px_var(--color-cream)]"><?= e(setting('hero_title_2', 'DECOR')) ?></span>
+      <%= setting('hero_title_1', 'LINARES') %><br>
+      <span class="text-transparent [-webkit-text-stroke:1.5px_var(--color-cream)]"><%= setting('hero_title_2', 'DECOR') %></span>
     </h1>
     <div class="mt-10 grid lg:grid-cols-12 gap-10 items-end">
-      <p class="lg:col-span-5 text-lg text-cream/80 leading-relaxed reveal"><?= e(setting('hero_subtitle')) ?></p>
+      <p class="lg:col-span-5 text-lg text-cream/80 leading-relaxed reveal"><%= setting('hero_subtitle') %></p>
       <div class="lg:col-span-7 flex flex-col sm:flex-row lg:justify-end gap-3 reveal">
-        <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-3 bg-wa text-ink px-7 py-4 label-mono font-semibold hover:brightness-110 transition">
+        <a href="<%= waLink(waDefault) %>" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-3 bg-wa text-ink px-7 py-4 label-mono font-semibold hover:brightness-110 transition">
           <span class="size-2 rounded-full bg-ink animate-pulse"></span> Pedir orçamento no WhatsApp
         </a>
         <a href="#trabalhos" class="inline-flex items-center justify-center gap-3 border border-cream/40 px-7 py-4 label-mono hover:bg-cream hover:text-ink transition">
@@ -135,12 +97,12 @@ $jsProjects = array_map(fn($p) => [
       </div>
     </div>
     <dl class="mt-14 grid grid-cols-3 max-w-xl border-t border-white/15 reveal">
-      <?php for ($i = 1; $i <= 3; $i++): ?>
-      <div class="pt-5 <?= $i > 1 ? 'pl-5 border-l border-white/15' : '' ?>">
-        <dt class="font-display text-2xl sm:text-3xl font-bold"><?= e(setting("stat{$i}_value")) ?></dt>
-        <dd class="label-mono text-stone mt-1"><?= e(setting("stat{$i}_label")) ?></dd>
+      <% for (let i = 1; i <= 3; i++) { %>
+      <div class="pt-5 <%= i > 1 ? 'pl-5 border-l border-white/15' : '' %>">
+        <dt class="font-display text-2xl sm:text-3xl font-bold"><%= setting('stat' + i + '_value') %></dt>
+        <dd class="label-mono text-stone mt-1"><%= setting('stat' + i + '_label') %></dd>
       </div>
-      <?php endfor; ?>
+      <% } %>
     </dl>
   </div>
 </section>
@@ -148,9 +110,10 @@ $jsProjects = array_map(fn($p) => [
 <!-- ============ FAIXA ============ -->
 <div class="bg-clay text-ink overflow-hidden border-y border-black/20" aria-hidden="true">
   <div class="marquee flex w-max whitespace-nowrap py-4 font-display font-bold text-xl tracking-wide">
-    <?php for ($k = 0; $k < 2; $k++): foreach (['Cortinas', 'Persianas', 'Toldos', 'Manutenção', 'Blackout', 'Rolô', 'Double Vision', 'Cortina Wave', 'Instalação', 'Conserto'] as $w): ?>
-      <span class="px-6"><?= e($w) ?></span><span class="opacity-50">✦</span>
-    <?php endforeach; endfor; ?>
+    <% const marqueeWords = ['Cortinas', 'Persianas', 'Toldos', 'Tapeçaria', 'Blackout', 'Rolô', 'Double Vision', 'Voil & Linho', 'Instalação', 'Conserto']; %>
+    <% for (let k = 0; k < 2; k++) { marqueeWords.forEach((w) => { %>
+      <span class="px-6"><%= w %></span><span class="opacity-50">✦</span>
+    <% }); } %>
   </div>
 </div>
 
@@ -160,36 +123,36 @@ $jsProjects = array_map(fn($p) => [
     <div class="grid lg:grid-cols-12 gap-8 mb-16">
       <div class="lg:col-span-5 reveal">
         <p class="label-mono text-clay-dark mb-4">Serviços // O que fazemos</p>
-        <h2 class="font-display font-bold text-4xl sm:text-5xl leading-[1.02] tracking-tight">TUDO PARA JANELAS E VARANDAS, DA INSTALAÇÃO À MANUTENÇÃO.</h2>
+        <h2 class="font-display font-bold text-4xl sm:text-5xl leading-[1.02] tracking-tight">TUDO PARA JANELAS, VARANDAS E ESTOFADOS.</h2>
       </div>
       <p class="lg:col-span-5 lg:col-start-8 self-end text-ink/70 text-lg leading-relaxed reveal">Escolha o serviço e chame no WhatsApp: a mensagem já vai pronta. Fazemos visita técnica para medir e mostrar amostras de tecidos e modelos.</p>
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-ink/15 border border-ink/15">
-      <?php foreach ($services as $i => $sv): ?>
+      <% services.forEach((sv, i) => { %>
       <article class="group bg-cream flex flex-col reveal">
         <div class="relative aspect-[4/3] overflow-hidden bg-sand">
-          <?php if (!empty($sv['image'])): ?>
-          <img src="<?= e(img_url($sv['image'])) ?>" alt="<?= e($sv['title']) ?>" loading="lazy" class="size-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition duration-700">
-          <?php endif; ?>
-          <span class="absolute top-4 left-4 bg-ink text-cream label-mono px-2.5 py-1"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+          <% if (sv.image) { %>
+          <img src="<%= imgUrl(sv.image) %>" alt="<%= sv.title %>" loading="lazy" class="size-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition duration-700">
+          <% } %>
+          <span class="absolute top-4 left-4 bg-ink text-cream label-mono px-2.5 py-1"><%= String(i + 1).padStart(2, '0') %></span>
         </div>
         <div class="p-7 flex flex-col flex-1">
-          <p class="label-mono text-stone mb-2"><?= e($sv['subtitle'] ?? '') ?></p>
-          <h3 class="font-display font-bold text-2xl mb-3"><?= e($sv['title']) ?></h3>
-          <p class="text-ink/70 leading-relaxed flex-1"><?= e($sv['text'] ?? '') ?></p>
-          <a href="<?= e(wa_link('Olá, Linares Decor! Gostaria de um orçamento de ' . mb_strtolower($sv['title']) . '.')) ?>" target="_blank" rel="noopener"
+          <p class="label-mono text-stone mb-2"><%= sv.subtitle || '' %></p>
+          <h3 class="font-display font-bold text-2xl mb-3"><%= sv.title %></h3>
+          <p class="text-ink/70 leading-relaxed flex-1"><%= sv.text || '' %></p>
+          <a href="<%= waLink('Olá, Linares Decor! Gostaria de um orçamento de ' + sv.title.toLowerCase() + '.') %>" target="_blank" rel="noopener"
              class="mt-6 inline-flex items-center justify-between border-t border-ink/15 pt-5 label-mono font-medium group-hover:text-clay-dark transition">
-            Orçar <?= e(mb_strtolower($sv['title'])) ?> <span class="transition group-hover:translate-x-1">→</span>
+            Orçar <%= sv.title.toLowerCase() %> <span class="transition group-hover:translate-x-1">→</span>
           </a>
         </div>
       </article>
-      <?php endforeach; ?>
+      <% }); %>
     </div>
   </div>
 </section>
 
-<?php if ($featured): ?>
+<% if (featured.length > 0) { %>
 <!-- ============ DESTAQUES ============ -->
 <section class="py-24 lg:py-32 bg-ink-2 border-b border-white/10" id="destaques">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
@@ -199,42 +162,42 @@ $jsProjects = array_map(fn($p) => [
         <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight">PROJETOS ENTREGUES</h2>
       </div>
       <div class="flex items-center gap-5">
-        <span class="label-mono text-cream/60"><span id="featIdx">01</span> / <?= str_pad((string) count($featured), 2, '0', STR_PAD_LEFT) ?></span>
+        <span class="label-mono text-cream/60"><span id="featIdx">01</span> / <%= String(featured.length).padStart(2, '0') %></span>
         <button id="featPrev" class="size-12 grid place-items-center border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Anterior">←</button>
         <button id="featNext" class="size-12 grid place-items-center border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Próximo">→</button>
       </div>
     </div>
 
     <div id="featTrack" class="relative">
-      <?php foreach ($featured as $i => $p): ?>
-      <article class="feat-slide grid lg:grid-cols-12 gap-0 border border-white/10 <?= $i ? 'hidden' : '' ?>" data-index="<?= $i ?>">
-        <button type="button" class="lg:col-span-7 relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] overflow-hidden group" data-open="<?= e($p['id']) ?>" aria-label="Ver fotos de <?= e($p['title']) ?>">
-          <img src="<?= e(img_url($p['images'][0])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" class="absolute inset-0 size-full object-cover group-hover:scale-105 transition duration-700">
-          <span class="absolute bottom-4 left-4 bg-ink/80 backdrop-blur label-mono px-3 py-1.5"><?= count($p['images']) ?> foto<?= count($p['images']) > 1 ? 's' : '' ?> // ampliar</span>
+      <% featured.forEach((p, i) => { %>
+      <article class="feat-slide grid lg:grid-cols-12 gap-0 border border-white/10 <%= i ? 'hidden' : '' %>" data-index="<%= i %>">
+        <button type="button" class="lg:col-span-7 relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] overflow-hidden group" data-open="<%= p.id %>" aria-label="Ver fotos de <%= p.title %>">
+          <img src="<%= imgUrl(p.images[0]) %>" alt="<%= p.title %>" loading="lazy" class="absolute inset-0 size-full object-cover group-hover:scale-105 transition duration-700">
+          <span class="absolute bottom-4 left-4 bg-ink/80 backdrop-blur label-mono px-3 py-1.5"><%= p.images.length %> foto<%= p.images.length > 1 ? 's' : '' %> // ampliar</span>
         </button>
         <div class="lg:col-span-5 p-8 lg:p-12 flex flex-col">
           <div class="flex items-center gap-3 label-mono text-cream/60 mb-8">
             <span class="size-2 rounded-full bg-wa"></span> Concluído
-            <span class="text-cream/25">|</span> <?= e($cats[$p['category']] ?? 'Outros') ?>
+            <span class="text-cream/25">|</span> <%= cats[p.category] || 'Outros' %>
           </div>
-          <p class="label-mono text-clay mb-3"><?= e($p['location'] ?? '') ?></p>
-          <h3 class="font-display font-bold text-3xl lg:text-4xl leading-tight mb-6"><?= e(mb_strtoupper($p['title'])) ?></h3>
-          <p class="text-cream/70 leading-relaxed"><?= e($p['description'] ?? '') ?></p>
+          <p class="label-mono text-clay mb-3"><%= p.location || '' %></p>
+          <h3 class="font-display font-bold text-3xl lg:text-4xl leading-tight mb-6"><%= p.title.toUpperCase() %></h3>
+          <p class="text-cream/70 leading-relaxed"><%= p.description || '' %></p>
           <dl class="grid grid-cols-2 gap-px bg-white/10 border border-white/10 mt-8">
-            <div class="bg-ink-2 p-4"><dt class="label-mono text-stone">Categoria</dt><dd class="mt-1 font-medium"><?= e($cats[$p['category']] ?? 'Outros') ?></dd></div>
-            <div class="bg-ink-2 p-4"><dt class="label-mono text-stone">Execução</dt><dd class="mt-1 font-medium"><?= e($company) ?></dd></div>
+            <div class="bg-ink-2 p-4"><dt class="label-mono text-stone">Categoria</dt><dd class="mt-1 font-medium"><%= cats[p.category] || 'Outros' %></dd></div>
+            <div class="bg-ink-2 p-4"><dt class="label-mono text-stone">Execução</dt><dd class="mt-1 font-medium"><%= company %></dd></div>
           </dl>
           <div class="mt-auto pt-10 flex flex-col sm:flex-row gap-3">
-            <button type="button" data-open="<?= e($p['id']) ?>" class="flex-1 border border-cream/30 px-5 py-3.5 label-mono hover:bg-cream hover:text-ink transition">Ver fotos</button>
-            <a href="<?= e(wa_link('Olá! Vi o trabalho "' . $p['title'] . '" no site e quero um orçamento parecido.')) ?>" target="_blank" rel="noopener" class="flex-1 text-center bg-cream text-ink px-5 py-3.5 label-mono font-medium hover:bg-clay transition">Quero um igual</a>
+            <button type="button" data-open="<%= p.id %>" class="flex-1 border border-cream/30 px-5 py-3.5 label-mono hover:bg-cream hover:text-ink transition">Ver fotos</button>
+            <a href="<%= waLink('Olá! Vi o trabalho "' + p.title + '" no site e quero um orçamento parecido.') %>" target="_blank" rel="noopener" class="flex-1 text-center bg-cream text-ink px-5 py-3.5 label-mono font-medium hover:bg-clay transition">Quero um igual</a>
           </div>
         </div>
       </article>
-      <?php endforeach; ?>
+      <% }); %>
     </div>
   </div>
 </section>
-<?php endif; ?>
+<% } %>
 
 <!-- ============ PORTFÓLIO ============ -->
 <section id="trabalhos" class="py-24 lg:py-32">
@@ -248,32 +211,32 @@ $jsProjects = array_map(fn($p) => [
     </div>
 
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-10 reveal" role="tablist" aria-label="Filtrar por categoria">
-      <button class="filter-btn is-active shrink-0 border border-white/20 px-4 py-2.5 label-mono transition" data-filter="all">Todos <sup class="text-clay"><?= count($projects) ?></sup></button>
-      <?php foreach ($cats as $key => $label): if (empty($catCount[$key])) continue; ?>
-      <button class="filter-btn shrink-0 border border-white/20 px-4 py-2.5 label-mono transition" data-filter="<?= e($key) ?>"><?= e($label) ?> <sup class="text-clay"><?= $catCount[$key] ?></sup></button>
-      <?php endforeach; ?>
+      <button class="filter-btn is-active shrink-0 border border-white/20 px-4 py-2.5 label-mono transition" data-filter="all">Todos <sup class="text-clay"><%= projects.length %></sup></button>
+      <% Object.entries(cats).forEach(([key, label]) => { if (!catCount[key]) return; %>
+      <button class="filter-btn shrink-0 border border-white/20 px-4 py-2.5 label-mono transition" data-filter="<%= key %>"><%= label %> <sup class="text-clay"><%= catCount[key] %></sup></button>
+      <% }); %>
     </div>
 
-    <?php if (!$projects): ?>
+    <% if (projects.length === 0) { %>
       <p class="text-cream/50 border border-dashed border-white/15 p-12 text-center">Em breve, fotos dos nossos trabalhos.</p>
-    <?php endif; ?>
+    <% } %>
 
     <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <?php foreach ($projects as $p): if (empty($p['images'])) continue; ?>
-      <button type="button" class="project-card group text-left reveal" data-cat="<?= e($p['category']) ?>" data-open="<?= e($p['id']) ?>">
+      <% projects.forEach((p) => { if (!p.images || p.images.length === 0) return; %>
+      <button type="button" class="project-card group text-left reveal" data-cat="<%= p.category %>" data-open="<%= p.id %>">
         <div class="relative aspect-[4/5] overflow-hidden bg-ink-3">
-          <img src="<?= e(img_url($p['images'][0])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" class="size-full object-cover group-hover:scale-105 transition duration-700">
+          <img src="<%= imgUrl(p.images[0]) %>" alt="<%= p.title %>" loading="lazy" class="size-full object-cover group-hover:scale-105 transition duration-700">
           <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent opacity-80 group-hover:opacity-100 transition"></div>
-          <span class="absolute top-4 left-4 bg-cream text-ink label-mono px-2.5 py-1"><?= e($cats[$p['category']] ?? 'Outros') ?></span>
-          <?php if (count($p['images']) > 1): ?><span class="absolute top-4 right-4 bg-ink/70 backdrop-blur label-mono px-2.5 py-1">+<?= count($p['images']) - 1 ?></span><?php endif; ?>
+          <span class="absolute top-4 left-4 bg-cream text-ink label-mono px-2.5 py-1"><%= cats[p.category] || 'Outros' %></span>
+          <% if (p.images.length > 1) { %><span class="absolute top-4 right-4 bg-ink/70 backdrop-blur label-mono px-2.5 py-1">+<%= p.images.length - 1 %></span><% } %>
           <div class="absolute bottom-0 inset-x-0 p-5">
-            <p class="label-mono text-cream/60 mb-1"><?= e($p['location'] ?? '') ?></p>
-            <h3 class="font-display font-bold text-xl leading-tight"><?= e($p['title']) ?></h3>
+            <p class="label-mono text-cream/60 mb-1"><%= p.location || '' %></p>
+            <h3 class="font-display font-bold text-xl leading-tight"><%= p.title %></h3>
             <span class="mt-3 inline-flex label-mono text-clay opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition">Ver fotos →</span>
           </div>
         </div>
       </button>
-      <?php endforeach; ?>
+      <% }); %>
     </div>
   </div>
 </section>
@@ -282,28 +245,28 @@ $jsProjects = array_map(fn($p) => [
 <section id="empresa" class="py-24 lg:py-32 bg-cream text-ink">
   <div class="mx-auto max-w-7xl px-5 lg:px-8 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
     <div class="lg:col-span-5 relative reveal">
-      <?php if (setting('about_image')): ?>
-      <img src="<?= e(img_url(setting('about_image'))) ?>" alt="Ambiente decorado pela <?= e($company) ?>" loading="lazy" class="w-full aspect-[4/5] object-cover">
-      <?php endif; ?>
+      <% if (setting('about_image')) { %>
+      <img src="<%= imgUrl(setting('about_image')) %>" alt="Ambiente decorado pela <%= company %>" loading="lazy" class="w-full aspect-[4/5] object-cover">
+      <% } %>
       <div class="absolute -bottom-6 -right-4 sm:-right-8 bg-ink text-cream p-6 max-w-[16rem]">
         <p class="label-mono text-clay mb-2">Loja física</p>
-        <p class="text-sm leading-relaxed"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></p>
+        <p class="text-sm leading-relaxed"><%= setting('address') %><br><%= setting('city') %></p>
       </div>
     </div>
     <div class="lg:col-span-7 reveal">
-      <p class="label-mono text-clay-dark mb-4">A empresa // <?= e($company) ?></p>
-      <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.02] mb-8"><?= e(mb_strtoupper(setting('about_title'))) ?></h2>
-      <div class="text-lg text-ink/75 leading-relaxed space-y-4"><?= nl(setting('about_text')) ?></div>
-      <?php if (setting('about_quote')): ?>
+      <p class="label-mono text-clay-dark mb-4">A empresa // <%= company %></p>
+      <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.02] mb-8"><%= setting('about_title').toUpperCase() %></h2>
+      <div class="text-lg text-ink/75 leading-relaxed space-y-4"><%- nl2br(setting('about_text')) %></div>
+      <% if (setting('about_quote')) { %>
       <blockquote class="mt-10 border-l-2 border-clay pl-6">
-        <p class="font-display text-2xl leading-snug">“<?= e(setting('about_quote')) ?>”</p>
-        <footer class="label-mono text-stone mt-3">— <?= e($company) ?></footer>
+        <p class="font-display text-2xl leading-snug">“<%= setting('about_quote') %>”</p>
+        <footer class="label-mono text-stone mt-3">— <%= company %></footer>
       </blockquote>
-      <?php endif; ?>
+      <% } %>
       <ul class="mt-10 grid sm:grid-cols-2 gap-3 text-ink/80">
-        <?php foreach (['Visita técnica e medição no local', 'Amostras de tecidos e modelos', 'Produção sob medida', 'Instalação com equipe própria', 'Manutenção de cortinas, persianas e toldos', 'Atendimento em Itanhaém e região'] as $item): ?>
-        <li class="flex items-start gap-3"><span class="mt-2 size-1.5 bg-clay shrink-0"></span><?= e($item) ?></li>
-        <?php endforeach; ?>
+        <% ['Visita técnica e medição no local', 'Amostras de tecidos e modelos', 'Produção sob medida', 'Instalação com equipe própria', 'Manutenção e conserto', 'Atendimento em Itanhaém e região'].forEach((item) => { %>
+        <li class="flex items-start gap-3"><span class="mt-2 size-1.5 bg-clay shrink-0"></span><%= item %></li>
+        <% }); %>
       </ul>
     </div>
   </div>
@@ -317,43 +280,44 @@ $jsProjects = array_map(fn($p) => [
       <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.02]">SIMPLES, DO PRIMEIRO OI AO ACABAMENTO.</h2>
     </div>
     <ol class="grid md:grid-cols-2 lg:grid-cols-4 border-t border-white/15">
-      <?php foreach ([
+      <% const steps = [
         ['Contato', 'Você chama no WhatsApp, conta o que precisa e manda fotos do ambiente, se quiser.'],
         ['Visita & medição', 'Vamos até o local, medimos com precisão e mostramos tecidos, cores e modelos.'],
         ['Orçamento & produção', 'Você aprova o orçamento e produzimos tudo sob medida para o seu espaço.'],
         ['Instalação', 'Nossa equipe instala, confere o acabamento e explica os cuidados de uso.'],
-      ] as $i => [$t, $d]): ?>
-      <li class="py-10 pr-8 <?= $i ? 'lg:pl-8 lg:border-l' : '' ?> border-white/15 border-b lg:border-b-0 reveal">
-        <span class="font-display text-6xl font-bold text-clay/90"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
-        <h3 class="font-display font-bold text-xl mt-6 mb-3 uppercase"><?= e($t) ?></h3>
-        <p class="text-cream/60 leading-relaxed"><?= e($d) ?></p>
+      ]; %>
+      <% steps.forEach(([t, d], i) => { %>
+      <li class="py-10 pr-8 <%= i ? 'lg:pl-8 lg:border-l' : '' %> border-white/15 border-b lg:border-b-0 reveal">
+        <span class="font-display text-6xl font-bold text-clay/90"><%= String(i + 1).padStart(2, '0') %></span>
+        <h3 class="font-display font-bold text-xl mt-6 mb-3 uppercase"><%= t %></h3>
+        <p class="text-cream/60 leading-relaxed"><%= d %></p>
       </li>
-      <?php endforeach; ?>
+      <% }); %>
     </ol>
   </div>
 </section>
 
-<?php if ($testimonials): ?>
+<% if (testimonials.length > 0) { %>
 <!-- ============ DEPOIMENTOS ============ -->
 <section class="py-24 lg:py-32 bg-ink-2 border-y border-white/10">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <p class="label-mono text-clay mb-4 reveal">Clientes // O que dizem</p>
     <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight mb-14 reveal">DEPOIMENTOS</h2>
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <?php foreach ($testimonials as $t): ?>
+      <% testimonials.forEach((t) => { const rating = Math.max(1, Math.min(5, Number(t.rating) || 5)); %>
       <figure class="border border-white/10 p-8 flex flex-col reveal">
-        <div class="text-clay tracking-widest mb-5" aria-label="<?= (int) ($t['rating'] ?? 5) ?> de 5 estrelas"><?= str_repeat('★', (int) ($t['rating'] ?? 5)) ?><span class="text-white/15"><?= str_repeat('★', 5 - (int) ($t['rating'] ?? 5)) ?></span></div>
-        <blockquote class="text-cream/80 leading-relaxed flex-1">“<?= e($t['text']) ?>”</blockquote>
+        <div class="text-clay tracking-widest mb-5" aria-label="<%= rating %> de 5 estrelas"><%= '★'.repeat(rating) %><span class="text-white/15"><%= '★'.repeat(5 - rating) %></span></div>
+        <blockquote class="text-cream/80 leading-relaxed flex-1">“<%= t.text %>”</blockquote>
         <figcaption class="mt-6 pt-5 border-t border-white/10">
-          <span class="font-semibold"><?= e($t['name']) ?></span>
-          <?php if (!empty($t['place'])): ?><span class="block label-mono text-stone mt-1"><?= e($t['place']) ?></span><?php endif; ?>
+          <span class="font-semibold"><%= t.name %></span>
+          <% if (t.place) { %><span class="block label-mono text-stone mt-1"><%= t.place %></span><% } %>
         </figcaption>
       </figure>
-      <?php endforeach; ?>
+      <% }); %>
     </div>
   </div>
 </section>
-<?php endif; ?>
+<% } %>
 
 <!-- ============ ORÇAMENTO + CONTATO ============ -->
 <section id="contato" class="py-24 lg:py-32 bg-cream text-ink">
@@ -361,19 +325,19 @@ $jsProjects = array_map(fn($p) => [
     <div class="lg:col-span-5 reveal">
       <p class="label-mono text-clay-dark mb-4">Orçamento // Sem compromisso</p>
       <h2 class="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.02] mb-6">VAMOS DEIXAR SEU AMBIENTE DO SEU JEITO?</h2>
-      <p class="text-ink/70 text-lg leading-relaxed mb-10">Preencha e envie: a mensagem abre pronta no WhatsApp da <?= e($company) ?>.</p>
+      <p class="text-ink/70 text-lg leading-relaxed mb-10">Preencha e envie: a mensagem abre pronta no WhatsApp da <%= company %>.</p>
 
       <dl class="divide-y divide-ink/10 border-y border-ink/10">
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">WhatsApp</dt><dd class="col-span-2"><a class="font-semibold hover:text-clay-dark" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener"><?= e(setting('phone')) ?></a></dd></div>
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">Endereço</dt><dd class="col-span-2"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></dd></div>
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">Horário</dt><dd class="col-span-2"><?= e(setting('hours')) ?></dd></div>
-        <?php if (setting('email')): ?><div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">E-mail</dt><dd class="col-span-2"><a class="hover:text-clay-dark" href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></dd></div><?php endif; ?>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">WhatsApp</dt><dd class="col-span-2"><a class="font-semibold hover:text-clay-dark" href="<%= waLink(waDefault) %>" target="_blank" rel="noopener"><%= setting('phone') %></a></dd></div>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">Endereço</dt><dd class="col-span-2"><%= setting('address') %><br><%= setting('city') %></dd></div>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">Horário</dt><dd class="col-span-2"><%= setting('hours') %></dd></div>
+        <% if (setting('email')) { %><div class="py-4 grid grid-cols-3 gap-4"><dt class="label-mono text-stone pt-1">E-mail</dt><dd class="col-span-2"><a class="hover:text-clay-dark" href="mailto:<%= setting('email') %>"><%= setting('email') %></a></dd></div><% } %>
       </dl>
       <div class="flex flex-wrap gap-3 mt-8">
-        <a href="https://www.google.com/maps/dir/?api=1&destination=<?= e(rawurlencode($mapQuery)) ?>" target="_blank" rel="noopener" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Como chegar</a>
-        <a href="tel:+<?= e(wa_number()) ?>" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Ligar</a>
-        <?php if (setting('instagram')): ?><a href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Instagram</a><?php endif; ?>
-        <?php if (setting('facebook')): ?><a href="<?= e(setting('facebook')) ?>" target="_blank" rel="noopener" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Facebook</a><?php endif; ?>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= encodeURIComponent(mapQuery) %>" target="_blank" rel="noopener" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Como chegar</a>
+        <a href="tel:+<%= waNumber %>" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Ligar</a>
+        <% if (setting('instagram')) { %><a href="<%= setting('instagram') %>" target="_blank" rel="noopener" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Instagram</a><% } %>
+        <% if (setting('facebook')) { %><a href="<%= setting('facebook') %>" target="_blank" rel="noopener" class="border border-ink/30 px-5 py-3 label-mono hover:bg-ink hover:text-cream transition">Facebook</a><% } %>
       </div>
     </div>
 
@@ -390,12 +354,12 @@ $jsProjects = array_map(fn($p) => [
         <fieldset class="sm:col-span-2">
           <legend class="label-mono text-stone mb-3">O que você precisa?</legend>
           <div class="flex flex-wrap gap-2">
-            <?php foreach ($services as $sv): ?>
+            <% services.forEach((sv) => { %>
             <label class="cursor-pointer">
-              <input type="checkbox" name="servico" value="<?= e($sv['title']) ?>" class="peer sr-only">
-              <span class="inline-block border border-white/20 px-4 py-2 text-sm peer-checked:bg-clay peer-checked:border-clay peer-checked:text-ink peer-focus-visible:ring-2 ring-clay transition"><?= e($sv['title']) ?></span>
+              <input type="checkbox" name="servico" value="<%= sv.title %>" class="peer sr-only">
+              <span class="inline-block border border-white/20 px-4 py-2 text-sm peer-checked:bg-clay peer-checked:border-clay peer-checked:text-ink peer-focus-visible:ring-2 ring-clay transition"><%= sv.title %></span>
             </label>
-            <?php endforeach; ?>
+            <% }); %>
           </div>
         </fieldset>
         <label class="block sm:col-span-2">
@@ -406,8 +370,8 @@ $jsProjects = array_map(fn($p) => [
           Enviar pelo WhatsApp →
         </button>
       </form>
-      <iframe title="Mapa da <?= e($company) ?>" class="w-full h-72 grayscale contrast-125 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://www.google.com/maps?q=<?= e(rawurlencode($mapQuery)) ?>&output=embed"></iframe>
+      <iframe title="Mapa da <%= company %>" class="w-full h-72 grayscale contrast-125 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=<%= encodeURIComponent(mapQuery) %>&output=embed"></iframe>
     </div>
   </div>
 </section>
@@ -417,9 +381,9 @@ $jsProjects = array_map(fn($p) => [
 <footer class="border-t border-white/10">
   <div class="mx-auto max-w-7xl px-5 lg:px-8 py-16 grid md:grid-cols-12 gap-10">
     <div class="md:col-span-5">
-      <?= logo_full($company, 'lg') ?>
-      <p class="label-mono text-stone mt-6">Instalação // Manutenção // Orçamento grátis</p>
-      <p class="text-cream/60 mt-4 max-w-sm"><?= e(setting('tagline')) ?> em <?= e(setting('city')) ?>.</p>
+      <%- logoFull(company, 'lg') %>
+      <p class="label-mono text-stone mt-6">Toldos // Cortinas // Persianas // Tapeçaria</p>
+      <p class="text-cream/60 mt-4 max-w-sm"><%= setting('tagline') %> em <%= setting('city') %>.</p>
     </div>
     <div class="md:col-span-3 label-mono text-cream/60 space-y-3">
       <p class="text-cream">Navegação</p>
@@ -430,21 +394,21 @@ $jsProjects = array_map(fn($p) => [
     </div>
     <div class="md:col-span-4 text-cream/60 space-y-2 text-sm">
       <p class="label-mono text-cream mb-3">Contato</p>
-      <p><?= e(setting('address')) ?> — <?= e(setting('city')) ?></p>
-      <p><?= e(setting('phone')) ?></p>
-      <p><?= e(setting('hours')) ?></p>
+      <p><%= setting('address') %> — <%= setting('city') %></p>
+      <p><%= setting('phone') %></p>
+      <p><%= setting('hours') %></p>
     </div>
   </div>
   <div class="border-t border-white/10">
     <div class="mx-auto max-w-7xl px-5 lg:px-8 py-6 flex flex-wrap justify-between gap-3 label-mono text-cream/40">
-      <span>© <?= date('Y') ?> <?= e($company) ?></span>
-      <a href="admin/" class="hover:text-cream/70">Área administrativa</a>
+      <span>© <%= currentYear %> <%= company %></span>
+      <a href="/admin/" class="hover:text-cream/70">Área administrativa</a>
     </div>
   </div>
 </footer>
 
 <!-- WhatsApp flutuante -->
-<a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
+<a href="<%= waLink(waDefault) %>" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
    class="fixed bottom-5 right-5 z-40 flex items-center gap-3 bg-ink/90 backdrop-blur border border-white/15 pl-2 pr-5 py-2 shadow-2xl hover:border-wa transition group">
   <span class="relative grid place-items-center size-11 rounded-full bg-wa text-ink">
     <span class="absolute inset-0 rounded-full bg-wa animate-ping opacity-30"></span>
@@ -485,11 +449,11 @@ $jsProjects = array_map(fn($p) => [
 </style>
 <script>
   window.LD = {
-    projects: <?= json_encode($jsProjects, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
-    wa: <?= json_encode(wa_number()) ?>,
-    company: <?= json_encode($company, JSON_UNESCAPED_UNICODE) ?>
+    projects: <%- safeJson(jsProjects) %>,
+    wa: <%- safeJson(waNumber) %>,
+    company: <%- safeJson(company) %>
   };
 </script>
-<script src="assets/site.js" defer></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>
