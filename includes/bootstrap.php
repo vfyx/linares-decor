@@ -125,7 +125,7 @@ function categories(): array
         'cortinas'   => 'Cortinas',
         'persianas'  => 'Persianas',
         'toldos'     => 'Toldos',
-        'tapecaria'  => 'Tapeçaria',
+        'manutencao' => 'Manutenção',
         'outros'     => 'Outros',
     ];
 }

@@ -148,7 +148,7 @@ $jsProjects = array_map(fn($p) => [
 <!-- ============ FAIXA ============ -->
 <div class="bg-clay text-ink overflow-hidden border-y border-black/20" aria-hidden="true">
   <div class="marquee flex w-max whitespace-nowrap py-4 font-display font-bold text-xl tracking-wide">
-    <?php for ($k = 0; $k < 2; $k++): foreach (['Cortinas', 'Persianas', 'Toldos', 'Tapeçaria', 'Blackout', 'Rolô', 'Double Vision', 'Voil & Linho', 'Instalação', 'Conserto'] as $w): ?>
+    <?php for ($k = 0; $k < 2; $k++): foreach (['Cortinas', 'Persianas', 'Toldos', 'Manutenção', 'Blackout', 'Rolô', 'Double Vision', 'Cortina Wave', 'Instalação', 'Conserto'] as $w): ?>
       <span class="px-6"><?= e($w) ?></span><span class="opacity-50">✦</span>
     <?php endforeach; endfor; ?>
   </div>
@@ -160,7 +160,7 @@ $jsProjects = array_map(fn($p) => [
     <div class="grid lg:grid-cols-12 gap-8 mb-16">
       <div class="lg:col-span-5 reveal">
         <p class="label-mono text-clay-dark mb-4">Serviços // O que fazemos</p>
-        <h2 class="font-display font-bold text-4xl sm:text-5xl leading-[1.02] tracking-tight">TUDO PARA JANELAS, VARANDAS E ESTOFADOS.</h2>
+        <h2 class="font-display font-bold text-4xl sm:text-5xl leading-[1.02] tracking-tight">TUDO PARA JANELAS E VARANDAS, DA INSTALAÇÃO À MANUTENÇÃO.</h2>
       </div>
       <p class="lg:col-span-5 lg:col-start-8 self-end text-ink/70 text-lg leading-relaxed reveal">Escolha o serviço e chame no WhatsApp: a mensagem já vai pronta. Fazemos visita técnica para medir e mostrar amostras de tecidos e modelos.</p>
     </div>
@@ -301,7 +301,7 @@ $jsProjects = array_map(fn($p) => [
       </blockquote>
       <?php endif; ?>
       <ul class="mt-10 grid sm:grid-cols-2 gap-3 text-ink/80">
-        <?php foreach (['Visita técnica e medição no local', 'Amostras de tecidos e modelos', 'Produção sob medida', 'Instalação com equipe própria', 'Manutenção e conserto', 'Atendimento em Itanhaém e região'] as $item): ?>
+        <?php foreach (['Visita técnica e medição no local', 'Amostras de tecidos e modelos', 'Produção sob medida', 'Instalação com equipe própria', 'Manutenção de cortinas, persianas e toldos', 'Atendimento em Itanhaém e região'] as $item): ?>
         <li class="flex items-start gap-3"><span class="mt-2 size-1.5 bg-clay shrink-0"></span><?= e($item) ?></li>
         <?php endforeach; ?>
       </ul>
@@ -418,7 +418,7 @@ $jsProjects = array_map(fn($p) => [
   <div class="mx-auto max-w-7xl px-5 lg:px-8 py-16 grid md:grid-cols-12 gap-10">
     <div class="md:col-span-5">
       <?= logo_full($company, 'lg') ?>
-      <p class="label-mono text-stone mt-6">Toldos // Cortinas // Persianas // Tapeçaria</p>
+      <p class="label-mono text-stone mt-6">Toldos // Cortinas // Persianas // Manutenção</p>
       <p class="text-cream/60 mt-4 max-w-sm"><?= e(setting('tagline')) ?> em <?= e(setting('city')) ?>.</p>
     </div>
     <div class="md:col-span-3 label-mono text-cream/60 space-y-3">
