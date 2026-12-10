@@ -1,0 +1,7 @@
+# Conteúdo salvo pelo painel (inclui a senha do admin) — gerado a partir de includes/seed
+data/*.json.php
+data/*.tmp
+# Fotos enviadas pelo painel (mantém só as fotos iniciais do site)
+uploads/*
+!uploads/.htaccess
+!uploads/ig-*.webp

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "p1",
+    "title": "Cortina Wave blackout em suíte",
+    "category": "cortinas",
+    "location": "Litoral Sul SP",
+    "description": "Cortina Wave com blackout: ondas uniformes do teto ao chão, controle total da claridade e toda a elegância que o ambiente merece.",
+    "images": ["uploads/ig-cortina-wave-blackout.webp", "uploads/ig-cortina-wave-1.webp"],
+    "featured": true,
+    "date": "2025-04-13"
+  },
+  {
+    "id": "p2",
+    "title": "Toldo cortina com visor",
+    "category": "toldos",
+    "location": "Litoral Sul SP",
+    "description": "Toldo cortina em lona com visor transparente para fechar áreas externas, varandas e garagens, protegendo do sol, do vento e da chuva sem perder a vista.",
+    "images": ["uploads/ig-toldo-cortina-visor-1.webp", "uploads/ig-toldo-cortina-visor-2.webp", "uploads/ig-toldo-cortina-visor-3.webp"],
+    "featured": true,
+    "date": "2025-04-13"
+  },
+  {
+    "id": "p3",
+    "title": "Toldo de braço na fachada",
+    "category": "toldos",
+    "location": "Litoral Sul SP",
+    "description": "Toldo de braço sobre porta de vidro, protegendo a entrada e o interior do sol. Perfeito para qualquer ambiente e estilo.",
+    "images": ["uploads/ig-toldo-de-braco.webp"],
+    "featured": true,
+    "date": "2025-04-13"
+  },
+  {
+    "id": "p4",
+    "title": "Persiana Screen solar",
+    "category": "persianas",
+    "location": "Litoral Sul SP",
+    "description": "Persiana rolô com tecido Screen solar: filtra o calor e a claridade e mantém a vista para fora.",
+    "images": ["uploads/ig-persiana-screen-solar.webp"],
+    "featured": false,
+    "date": "2025-04-13"
+  },
+  {
+    "id": "p5",
+    "title": "Cortina Wave em quarto infantil",
+    "category": "cortinas",
+    "location": "Litoral Sul SP",
+    "description": "Cortina Wave em tecido leve, trazendo elegância e aconchego ao quarto.",
+    "images": ["uploads/ig-cortina-wave-quarto.webp"],
+    "featured": false,
+    "date": "2025-04-13"
+  },
+  {
+    "id": "p6",
+    "title": "Persiana Double Vision",
+    "category": "persianas",
+    "location": "Litoral Sul SP",
+    "description": "Persiana Double Vision com faixas alternadas de tecido e voil, regulando luz e privacidade com um simples ajuste.",
+    "images": ["uploads/ig-persiana-double-vision.webp"],
+    "featured": false,
+    "date": "2025-04-13"
+  }
+]

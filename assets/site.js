@@ -1,0 +1,111 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const waUrl = (msg) => `https://wa.me/${LD.wa}?text=${encodeURIComponent(msg)}`;
+
+  /* Menu mobile */
+  const menuBtn = $('#menuBtn'), menu = $('#mobileMenu');
+  menuBtn?.addEventListener('click', () => {
+    const open = menu.classList.toggle('hidden') === false;
+    menu.classList.toggle('flex', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); menu.classList.remove('flex'); }));
+
+  /* Animação ao rolar */
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  $$('.reveal').forEach(el => io.observe(el));
+
+  /* Destaques (slider) */
+  const slides = $$('.feat-slide');
+  let feat = 0;
+  const showFeat = (i) => {
+    feat = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('hidden', k !== feat));
+    const idx = $('#featIdx'); if (idx) idx.textContent = String(feat + 1).padStart(2, '0');
+  };
+  $('#featPrev')?.addEventListener('click', () => showFeat(feat - 1));
+  $('#featNext')?.addEventListener('click', () => showFeat(feat + 1));
+
+  /* Filtro da galeria */
+  $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+    $$('.filter-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+    const f = btn.dataset.filter;
+    $$('.project-card').forEach(card => {
+      const show = f === 'all' || card.dataset.cat === f;
+      card.classList.toggle('hidden', !show);
+      if (show) card.classList.add('in');
+    });
+  }));
+
+  /* Lightbox */
+  const lb = $('#lightbox');
+  let cur = null, img = 0, lastFocus = null;
+  const render = () => {
+    const p = cur, total = p.images.length;
+    $('#lbImg').src = p.images[img];
+    $('#lbImg').alt = `${p.title} — foto ${img + 1}`;
+    $('#lbCount').textContent = `${String(img + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    $('#lbPrev').classList.toggle('hidden', total < 2);
+    $('#lbNext').classList.toggle('hidden', total < 2);
+    $$('#lbThumbs button').forEach((b, k) => b.classList.toggle('ring-2', k === img));
+  };
+  const open = (id) => {
+    cur = LD.projects.find(p => p.id === id);
+    if (!cur || !cur.images.length) return;
+    img = 0; lastFocus = document.activeElement;
+    $('#lbTitle').textContent = cur.title;
+    $('#lbCat').textContent = cur.categoryLabel;
+    $('#lbLoc').textContent = cur.location;
+    $('#lbDesc').textContent = cur.description;
+    $('#lbWa').href = waUrl(`Olá! Vi o trabalho "${cur.title}" no site da ${LD.company} e quero um orçamento parecido.`);
+    const thumbs = $('#lbThumbs'); thumbs.innerHTML = '';
+    if (cur.images.length > 1) cur.images.forEach((src, k) => {
+      const b = document.createElement('button');
+      b.className = 'aspect-square overflow-hidden ring-clay';
+      b.setAttribute('aria-label', `Foto ${k + 1}`);
+      const t = document.createElement('img'); t.src = src; t.alt = ''; t.className = 'size-full object-cover';
+      b.append(t); b.addEventListener('click', () => { img = k; render(); });
+      thumbs.append(b);
+    });
+    render();
+    lb.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    $('#lbClose').focus();
+  };
+  const close = () => { lb.classList.add('hidden'); document.body.style.overflow = ''; lastFocus?.focus(); };
+  const step = (d) => { if (!cur) return; img = (img + d + cur.images.length) % cur.images.length; render(); };
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-open]');
+    if (t) open(t.dataset.open);
+  });
+  $('#lbClose').addEventListener('click', close);
+  $('#lbPrev').addEventListener('click', () => step(-1));
+  $('#lbNext').addEventListener('click', () => step(1));
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', e => {
+    if (lb.classList.contains('hidden')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  let tx = 0;
+  lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
+
+  /* Formulário de orçamento → WhatsApp */
+  $('#quoteForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const servicos = f.getAll('servico');
+    const lines = [`Olá, ${LD.company}! Vim pelo site e gostaria de um orçamento.`, ''];
+    lines.push(`*Nome:* ${f.get('nome')}`);
+    if (f.get('local')) lines.push(`*Local:* ${f.get('local')}`);
+    if (servicos.length) lines.push(`*Serviço(s):* ${servicos.join(', ')}`);
+    if (f.get('msg')) lines.push(`*Detalhes:* ${f.get('msg')}`);
+    window.open(waUrl(lines.join('\n')), '_blank', 'noopener');
+  });
+})();

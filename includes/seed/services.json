@@ -1,0 +1,50 @@
+[
+    {
+        "id": "s1",
+        "title": "Cortinas",
+        "subtitle": "Wave, blackout, voil e linho",
+        "text": "Cortinas sob medida com trilho ou varão, em voil, linho, blackout e tecidos decorativos. Ajudamos na escolha do tecido e do modelo ideal para cada ambiente.",
+        "image": "uploads/ig-cortina-wave-1.webp",
+        "order": 1
+    },
+    {
+        "id": "s2",
+        "title": "Persianas",
+        "subtitle": "Rolô, double vision, screen solar e romana",
+        "text": "Persianas modernas para controlar luz e privacidade: rolô, double vision, horizontais, verticais e romanas, com tecidos solares e blackout.",
+        "image": "uploads/ig-persiana-double-vision.webp",
+        "order": 2
+    },
+    {
+        "id": "s3",
+        "title": "Toldos",
+        "subtitle": "Toldo de braço, toldo cortina e fixos",
+        "text": "Toldos para varandas, fachadas, comércios e garagens. Modelos retráteis e fixos em lona resistente ao sol e à maresia do litoral.",
+        "image": "uploads/ig-toldo-de-braco.webp",
+        "order": 3
+    },
+    {
+        "id": "s4",
+        "title": "Tapeçaria",
+        "subtitle": "Estofados, almofadas e reforma",
+        "text": "Reforma e troca de tecido de sofás, cadeiras, poltronas e cabeceiras. Almofadas e estofados feitos sob medida.",
+        "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1600&q=80&auto=format&fit=crop",
+        "order": 4
+    },
+    {
+        "id": "s5",
+        "title": "Instalação",
+        "subtitle": "Equipe própria",
+        "text": "Instalação limpa e precisa feita pela nossa equipe, com acabamento cuidadoso e orientação de uso e limpeza.",
+        "image": "uploads/ig-toldo-cortina-visor-1.webp",
+        "order": 5
+    },
+    {
+        "id": "s6",
+        "title": "Manutenção & Conserto",
+        "subtitle": "Cortinas, persianas e toldos",
+        "text": "Troca de cordões, comandos, trilhos e lonas, ajustes e reparos para seus produtos voltarem a funcionar como novos.",
+        "image": "https://images.unsplash.com/photo-1484101403633-562f891dc89a?w=1600&q=80&auto=format&fit=crop",
+        "order": 6
+    }
+]
