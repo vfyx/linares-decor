@@ -30,13 +30,13 @@ Depois abra http://127.0.0.1:8093
 
 ## Usando o painel
 
-- **Trabalhos**: adicione fotos de serviços concluídos, escolha categoria, a foto de capa e se aparece em destaque.
+- **Trabalhos**: adicione fotos de serviços concluídos, escolha categoria, a foto de capa e se aparece em destaque. Se enviar uma **foto de antes** (opcional), o site mostra um comparador “antes e depois” com a capa.
 - **Serviços**: textos e fotos dos cards de serviço (cortinas, persianas, toldos...).
 - **Depoimentos**: só aparecem no site quando houver pelo menos um.
 - **Informações do site**: WhatsApp, telefone, endereço, horário, textos, fotos do topo e “Sobre”, e o **aviso no topo** (ex.: férias).
 - **Acesso**: troca de usuário e senha.
 
-As fotos que vêm de exemplo são do banco Unsplash: troque pelas fotos reais dos trabalhos.
+As fotos que vêm de exemplo são do Instagram da Linares Decor (@linares_decor).
 
 ## Observações técnicas
 

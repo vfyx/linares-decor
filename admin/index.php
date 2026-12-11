@@ -31,6 +31,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach (array_diff($old['images'], $keep) as $removed) delete_upload($removed);
             foreach (files_list('images') as $f) if ($src = save_upload($f, $errors)) $keep[] = $src;
 
+            // Foto opcional de "antes" (o "depois" é a capa).
+            $before = (string) ($old['before'] ?? '');
+            if (!empty($_POST['before_remove']) && $before !== '') { delete_upload($before); $before = ''; }
+            foreach (files_list('before') as $f) {
+                if ($src = save_upload($f, $errors)) { if ($before !== '') delete_upload($before); $before = $src; }
+            }
+
             $item = [
                 'id' => $old['id'],
                 'title' => post('title') ?: 'Sem título',
@@ -38,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'location' => post('location'),
                 'description' => post('description'),
                 'images' => $keep,
+                'before' => $before,
                 'featured' => !empty($_POST['featured']),
                 'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', post('date')) ? post('date') : date('Y-m-d'),
             ];
@@ -51,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $list = load_data('projects');
             if (($i = find_index($list, post('id'))) !== null) {
                 foreach ($list[$i]['images'] as $src) delete_upload($src);
+                delete_upload($list[$i]['before'] ?? '');
                 array_splice($list, $i, 1);
                 save_data('projects', $list);
                 flash('Trabalho excluído.');
@@ -318,6 +327,16 @@ function field(string $label, string $name, string $value, string $cls, string $
         <span class="block text-xs text-stone mt-1">JPG, PNG ou WEBP, até 8 MB cada</span>
       </label>
       <div id="newPreview" class="grid grid-cols-3 gap-2 mt-3"></div>
+
+      <div class="mt-8 pt-6 border-t border-white/10">
+        <p class="label-mono text-stone mb-1">Foto de antes <span class="normal-case tracking-normal">(opcional)</span></p>
+        <p class="text-xs text-stone mb-3">Ideal para manutenção e reformas. No site aparece um comparador “antes e depois” com a capa. Use fotos tiradas do mesmo ângulo.</p>
+        <?php if (!empty($p['before'])): ?>
+        <img src="<?= e(admin_img($p['before'])) ?>" alt="Foto de antes" class="w-full aspect-[4/3] object-cover mb-3">
+        <label class="flex items-center gap-2 text-sm mb-3 cursor-pointer"><input type="checkbox" name="before_remove" value="1" class="accent-[#b8794f]"> Remover foto de antes</label>
+        <?php endif; ?>
+        <input type="file" name="before" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-stone file:mr-3 file:border-0 file:bg-cream file:text-ink file:px-3 file:py-2 file:cursor-pointer">
+      </div>
     </div>
 
     <div class="lg:col-span-5 flex flex-wrap gap-3 justify-between">
@@ -453,7 +472,7 @@ function field(string $label, string $name, string $value, string $cls, string $
     <section class="<?= $card ?> p-6 grid md:grid-cols-2 gap-5">
       <p class="md:col-span-2 font-display text-xl font-bold">Topo da página (hero)</p>
       <?= field('Título — linha 1', 'hero_title_1', $s['hero_title_1'] ?? '', $input) ?>
-      <?= field('Título — linha 2 (vazada)', 'hero_title_2', $s['hero_title_2'] ?? '', $input) ?>
+      <?= field('Título — linha 2 (em itálico)', 'hero_title_2', $s['hero_title_2'] ?? '', $input) ?>
       <?= field('Faixa superior (região)', 'region', $s['region'] ?? '', $input) ?>
       <div></div>
       <div class="md:col-span-2"><?= field('Texto de apresentação', 'hero_subtitle', $s['hero_subtitle'] ?? '', $input, 'textarea') ?></div>

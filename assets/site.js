@@ -24,7 +24,7 @@
   const showFeat = (i) => {
     feat = (i + slides.length) % slides.length;
     slides.forEach((s, k) => s.classList.toggle('hidden', k !== feat));
-    const idx = $('#featIdx'); if (idx) idx.textContent = String(feat + 1).padStart(2, '0');
+    const idx = $('#featIdx'); if (idx) idx.textContent = String(feat + 1);
   };
   $('#featPrev')?.addEventListener('click', () => showFeat(feat - 1));
   $('#featNext')?.addEventListener('click', () => showFeat(feat + 1));
@@ -47,7 +47,7 @@
     const p = cur, total = p.images.length;
     $('#lbImg').src = p.images[img];
     $('#lbImg').alt = `${p.title} — foto ${img + 1}`;
-    $('#lbCount').textContent = `${String(img + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    $('#lbCount').textContent = total > 1 ? `${img + 1} de ${total}` : '';
     $('#lbPrev').classList.toggle('hidden', total < 2);
     $('#lbNext').classList.toggle('hidden', total < 2);
     $$('#lbThumbs button').forEach((b, k) => b.classList.toggle('ring-2', k === img));
@@ -95,6 +95,13 @@
   let tx = 0;
   lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
+
+  /* Comparador antes/depois */
+  $$('.ba').forEach(box => {
+    const range = $('input[type=range]', box);
+    const set = () => box.style.setProperty('--pos', range.value + '%');
+    range.addEventListener('input', set); set();
+  });
 
   /* Formulário de orçamento → WhatsApp */
   $('#quoteForm')?.addEventListener('submit', e => {
