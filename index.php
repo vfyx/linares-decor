@@ -119,20 +119,12 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   @keyframes curtainGone { to { visibility: hidden; } }
 
   /* Menu do celular: painel de tela cheia sob o cabeçalho */
-  .burger { position: relative; width: 18px; height: 12px; display: block; }
-  .burger span { position: absolute; left: 0; width: 100%; height: 1.5px; background: currentColor; border-radius: 2px; transition: transform .35s cubic-bezier(.6,0,.2,1), opacity .2s, top .35s cubic-bezier(.6,0,.2,1); }
-  .burger span:nth-child(1) { top: 0; } .burger span:nth-child(2) { top: 5.25px; } .burger span:nth-child(3) { top: 10.5px; }
-  .menu-open .burger span:nth-child(1) { top: 5.25px; transform: rotate(45deg); }
-  .menu-open .burger span:nth-child(2) { opacity: 0; }
-  .menu-open .burger span:nth-child(3) { top: 5.25px; transform: rotate(-45deg); }
+  .mm-label-close, .menu-open .mm-label-open { display: none; }
+  .menu-open .mm-label-close { display: inline; }
   #mobileMenu { position: absolute; top: 100%; left: 0; right: 0; height: calc(100dvh - 4rem); overflow-y: auto; overscroll-behavior: contain;
-    background: radial-gradient(120% 60% at 100% 0%, rgba(184,121,79,.16), transparent 60%), var(--color-ink);
-    clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .5s cubic-bezier(.7,0,.2,1), visibility 0s linear .5s; }
-  .menu-open #mobileMenu { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .5s cubic-bezier(.7,0,.2,1); }
-  #mobileMenu .mm-item { opacity: 0; transform: translateY(14px); transition: opacity .4s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
-  .menu-open #mobileMenu .mm-item { opacity: 1; transform: none; }
-  <?php for ($n = 1; $n <= 7; $n++): ?>.menu-open #mobileMenu .mm-item:nth-child(<?= $n ?>) { transition-delay: <?= 120 + $n * 45 ?>ms; }
-  <?php endfor; ?>
+    background: var(--color-linen); color: var(--color-ink);
+    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+  .menu-open #mobileMenu { opacity: 1; visibility: visible; transition: opacity .2s ease; }
   @media (min-width: 1024px) { #mobileMenu { display: none; } }
   body:has(.menu-open) #waFloat { opacity: 0; pointer-events: none; }
   #waFloat { transition: opacity .25s; }
@@ -178,44 +170,26 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
       <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 rounded-full bg-cream text-ink px-5 py-2.5 text-sm font-semibold hover:bg-clay transition">
         <?= $waIcon ?> Orçamento
       </a>
-      <button id="menuBtn" class="lg:hidden size-11 grid place-items-center rounded-full border border-white/20 hover:border-cream transition" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
-        <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+      <button id="menuBtn" class="lg:hidden py-2 pl-3 text-sm font-medium tracking-wide underline-offset-4 hover:underline" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="mm-label-open">Menu</span><span class="mm-label-close">Fechar</span>
       </button>
     </div>
   </div>
   <div id="mobileMenu" class="lg:hidden" aria-hidden="true">
-    <nav class="mm-inner mx-auto max-w-7xl px-6 pt-6 pb-8 flex flex-col min-h-full" aria-label="Menu">
-      <p class="mm-item eyebrow text-clay mb-4">Menu</p>
-      <?php foreach ([['#servicos', 'Serviços', 'Cortinas, persianas, toldos e manutenção'], ['#trabalhos', 'Trabalhos', 'Galeria de serviços já realizados'], ['#empresa', 'Empresa', 'Quem somos e onde estamos'], ['#processo', 'Como funciona', 'Do primeiro contato à instalação'], ['#contato', 'Contato', 'Orçamento, endereço e horário']] as [$href, $label, $hint]): ?>
-      <a href="<?= $href ?>" class="mm-item mm-link group flex items-center justify-between gap-4 py-3.5 border-b border-white/10">
-        <span>
-          <span class="block font-display text-[1.75rem] leading-tight group-hover:text-clay transition"><?= e($label) ?></span>
-          <span class="block text-sm text-cream/45 mt-0.5"><?= e($hint) ?></span>
-        </span>
-        <span class="size-10 shrink-0 grid place-items-center rounded-full border border-white/15 text-cream/60 group-hover:bg-clay group-hover:border-clay group-hover:text-ink transition" aria-hidden="true">→</span>
-      </a>
-      <?php endforeach; ?>
+    <nav class="mx-auto max-w-7xl px-6 pt-8 pb-8 flex flex-col min-h-full" aria-label="Menu">
+      <ul class="space-y-1">
+        <?php foreach (['#servicos' => 'Serviços', '#trabalhos' => 'Trabalhos', '#empresa' => 'A empresa', '#processo' => 'Como funciona', '#contato' => 'Contato'] as $href => $label): ?>
+        <li><a href="<?= $href ?>" class="inline-block py-1.5 font-display text-[2.5rem] leading-tight hover:italic hover:text-clay-dark"><?= e($label) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
 
-      <div class="mm-item mt-auto pt-8">
-        <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="flex items-center justify-center gap-3 rounded-full bg-wa text-ink px-6 py-4 font-semibold">
-          <?= $waIcon ?> Pedir orçamento no WhatsApp
-        </a>
-        <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p class="eyebrow text-stone mb-1">Telefone</p>
-            <a href="tel:+<?= e(wa_number()) ?>" class="text-cream/85"><?= e(setting('phone')) ?></a>
-          </div>
-          <div>
-            <p class="eyebrow text-stone mb-1">Horário</p>
-            <p class="text-cream/85"><?= e(setting('hours')) ?></p>
-          </div>
-        </div>
-        <?php if (setting('instagram')): ?>
-        <a href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 text-sm text-cream/70 hover:text-cream">
-          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>
-          @<?= e(trim((string) parse_url(setting('instagram'), PHP_URL_PATH), '/')) ?>
-        </a>
-        <?php endif; ?>
+      <div class="mt-auto pt-10 border-t border-ink/15 text-[15px] leading-relaxed text-ink/75">
+        <p><?= e(setting('address')) ?><br><?= e(setting('city')) ?></p>
+        <p class="mt-3"><?= e(setting('hours')) ?></p>
+        <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-ink">
+          <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="underline underline-offset-4 decoration-ink/30 hover:decoration-ink">WhatsApp <?= e(setting('phone')) ?></a>
+          <?php if (setting('instagram')): ?><a href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener" class="underline underline-offset-4 decoration-ink/30 hover:decoration-ink">Instagram</a><?php endif; ?>
+        </p>
       </div>
     </nav>
   </div>
