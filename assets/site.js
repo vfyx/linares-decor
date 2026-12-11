@@ -5,12 +5,23 @@
 
   /* Menu mobile */
   const menuBtn = $('#menuBtn'), menu = $('#mobileMenu');
-  menuBtn?.addEventListener('click', () => {
-    const open = menu.classList.toggle('hidden') === false;
-    menu.classList.toggle('flex', open);
+  const header = $('#topo');
+  const setMenu = (open) => {
+    if (!menu) return;
+    if (open) {
+      // Ocupa exatamente o espaço visível abaixo do cabeçalho (mesmo com o aviso no topo).
+      menu.style.height = `${window.innerHeight - header.getBoundingClientRect().bottom}px`;
+    }
+    header.classList.toggle('menu-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    menu.setAttribute('aria-hidden', String(!open));
     menuBtn.setAttribute('aria-expanded', String(open));
-  });
-  $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); menu.classList.remove('flex'); }));
+    menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  menuBtn?.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
+  $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && header.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
+  window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && header.classList.contains('menu-open')) setMenu(false); });
 
   /* Animação ao rolar */
   const io = new IntersectionObserver(entries => entries.forEach(en => {
