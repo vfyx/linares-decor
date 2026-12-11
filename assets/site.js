@@ -16,6 +16,7 @@
     document.body.style.overflow = open ? 'hidden' : '';
     menu.setAttribute('aria-hidden', String(!open));
     menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   };
   menuBtn?.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
   $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
