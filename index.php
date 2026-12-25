@@ -91,8 +91,6 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <style>
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
   .reveal.in { opacity: 1; transform: none; }
-  @keyframes marquee { to { transform: translateX(-50%); } }
-  .marquee { animation: marquee 42s linear infinite; }
   @keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
   .kenburns { animation: kenburns 9s ease-out both; }
   .grain::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.06;
@@ -145,7 +143,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   .ba input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 100vh; background: transparent; }
   .ba input[type=range]::-moz-range-thumb { width: 48px; height: 100vh; background: transparent; border: 0; }
 
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } .marquee, .kenburns { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } .kenburns { animation:none; } }
 </style>
 </head>
 <body class="bg-ink text-cream overflow-x-clip selection:bg-clay selection:text-ink">
@@ -225,13 +223,13 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <!-- ============ HERO (escuro) ============ -->
 <section id="inicio" class="relative min-h-[calc(100svh-4rem)] flex flex-col overflow-hidden grain">
   <?php if (setting('hero_image')): ?>
-  <img src="<?= e(img_url(setting('hero_image'))) ?>" alt="" class="kenburns absolute inset-0 size-full object-cover" fetchpriority="high">
+  <img src="<?= e(img_url(setting('hero_image'))) ?>" alt="" class="kenburns absolute inset-0 size-full object-cover object-[86%_50%] lg:object-center" fetchpriority="high">
   <?php endif; ?>
-  <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/65 to-ink/25"></div>
-  <div class="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/25 to-transparent"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink from-10% via-ink/80 via-55% to-ink/10 lg:from-0% lg:via-ink/65 lg:via-50% lg:to-ink/25"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-ink/45 via-ink/20 to-transparent lg:from-ink/85 lg:via-ink/25"></div>
 
   <div class="relative border-b border-white/10">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-3 flex flex-wrap gap-x-8 gap-y-1 eyebrow text-cream/60">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-3 flex flex-wrap gap-x-8 gap-y-1 text-sm text-cream/75">
       <span><?= e(setting('region')) ?></span>
       <span class="hidden sm:inline">Projeto, produção e instalação</span>
       <span class="ml-auto hidden md:inline"><?= e(setting('hours')) ?></span>
@@ -239,10 +237,9 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   </div>
 
   <div class="relative flex-1 mx-auto w-full max-w-7xl px-5 lg:px-8 flex flex-col justify-end pb-14 pt-24">
-    <p class="eyebrow text-clay mb-6 reveal">Decoração sob medida no litoral paulista</p>
     <h1 class="font-display font-light leading-[0.95] text-[clamp(3.2rem,10vw,8.6rem)] reveal">
       <?= e(soft_case(setting('hero_title_1', 'Seu ambiente,'))) ?><br>
-      <em class="italic font-normal text-clay"><?= e(soft_case(setting('hero_title_2', 'sob medida.'))) ?></em>
+      <em class="italic font-normal text-clay-light"><?= e(soft_case(setting('hero_title_2', 'sob medida.'))) ?></em>
     </h1>
     <div class="mt-10 grid lg:grid-cols-12 gap-10 items-end">
       <p class="lg:col-span-5 text-lg text-cream/80 leading-relaxed reveal"><?= e(setting('hero_subtitle')) ?></p>
@@ -255,33 +252,15 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
         </a>
       </div>
     </div>
-    <dl class="mt-14 grid grid-cols-3 max-w-xl border-t border-white/15 reveal">
-      <?php for ($i = 1; $i <= 3; $i++): ?>
-      <div class="pt-5 <?= $i > 1 ? 'pl-5 border-l border-white/15' : '' ?>">
-        <dt class="font-display text-2xl sm:text-3xl"><?= e(setting("stat{$i}_value")) ?></dt>
-        <dd class="text-sm text-cream/55 mt-1"><?= e(setting("stat{$i}_label")) ?></dd>
-      </div>
-      <?php endfor; ?>
-    </dl>
   </div>
 </section>
-
-<!-- ============ FAIXA ============ -->
-<div class="bg-clay text-ink overflow-hidden" aria-hidden="true">
-  <div class="marquee flex w-max items-center whitespace-nowrap py-4 font-display italic text-2xl">
-    <?php for ($k = 0; $k < 2; $k++): foreach (['Cortinas', 'Persianas', 'Toldos', 'Manutenção', 'Blackout', 'Rolô', 'Double Vision', 'Cortina Wave', 'Instalação', 'Conserto'] as $w): ?>
-      <span class="px-7"><?= e($w) ?></span><span class="text-sm opacity-50">✦</span>
-    <?php endforeach; endfor; ?>
-  </div>
-</div>
 
 <!-- ============ SERVIÇOS (claro) ============ -->
 <section id="servicos" class="py-24 lg:py-32 bg-linen text-ink">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="grid lg:grid-cols-12 gap-8 mb-16">
       <div class="lg:col-span-6 reveal">
-        <p class="eyebrow text-clay-dark mb-5">O que fazemos</p>
-        <h2 class="<?= $h2 ?>">Tudo para janelas e varandas, <em class="italic text-clay-dark">da instalação à manutenção.</em></h2>
+        <h2 class="<?= $h2 ?>">Tudo para janelas e varandas, da instalação à manutenção.</h2>
       </div>
       <p class="lg:col-span-5 lg:col-start-8 self-end text-ink/65 text-lg leading-relaxed reveal">Escolha o serviço e chame no WhatsApp: a mensagem já vai pronta. Fazemos visita técnica para medir e mostrar amostras de tecidos e modelos.</p>
     </div>
@@ -298,7 +277,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
           <span class="absolute -bottom-6 left-7 size-12 rounded-full bg-ink text-cream grid place-items-center ring-4 ring-white group-hover:bg-clay group-hover:text-ink transition"><?= service_icon($sv['title']) ?></span>
         </div>
         <div class="px-7 pt-11 pb-7 flex flex-col flex-1">
-          <p class="eyebrow text-stone mb-2"><?= e($sv['subtitle'] ?? '') ?></p>
+          <p class="text-sm text-ink/65 mb-2"><?= e($sv['subtitle'] ?? '') ?></p>
           <h3 class="font-display text-[1.7rem] leading-tight mb-3"><?= e($sv['title']) ?></h3>
           <p class="text-ink/65 leading-relaxed flex-1"><?= e($sv['text'] ?? '') ?></p>
           <a href="<?= e(wa_link('Olá, Linares Decor! Gostaria de um orçamento de ' . mb_strtolower($sv['title']) . '.')) ?>" target="_blank" rel="noopener"
@@ -318,11 +297,10 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="flex flex-wrap items-end justify-between gap-6 mb-12 reveal">
       <div>
-        <p class="eyebrow text-clay mb-5">Trabalhos em destaque</p>
-        <h2 class="<?= $h2 ?>">Projetos <em class="italic text-clay">entregues</em></h2>
+        <h2 class="<?= $h2 ?>">Projetos entregues</h2>
       </div>
       <div class="flex items-center gap-4">
-        <span class="font-display italic text-cream/60"><span id="featIdx">1</span> de <?= count($featured) ?></span>
+        <span class="text-sm text-cream/70"><span id="featIdx">1</span> de <?= count($featured) ?></span>
         <button id="featPrev" class="size-12 grid place-items-center rounded-full border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Anterior">←</button>
         <button id="featNext" class="size-12 grid place-items-center rounded-full border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Próximo">→</button>
       </div>
@@ -339,7 +317,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
           <div class="flex items-center gap-2 text-sm text-cream/60 mb-8">
             <span class="size-2 rounded-full bg-wa"></span> Concluído · <?= e($cats[$p['category']] ?? 'Outros') ?>
           </div>
-          <p class="eyebrow text-clay mb-3"><?= e($p['location'] ?? '') ?></p>
+          <p class="text-sm text-cream/70 mb-3"><?= e($p['location'] ?? '') ?></p>
           <h3 class="font-display text-3xl lg:text-[2.6rem] leading-[1.08] mb-6"><?= e($p['title']) ?></h3>
           <p class="text-cream/70 leading-relaxed"><?= e($p['description'] ?? '') ?></p>
           <div class="mt-auto pt-10 flex flex-col sm:flex-row gap-3">
@@ -359,8 +337,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="grid lg:grid-cols-12 gap-8 mb-12">
       <div class="lg:col-span-7 reveal">
-        <p class="eyebrow text-clay-dark mb-5">Serviços já realizados</p>
-        <h2 class="<?= $h2 ?>">Galeria de <em class="italic text-clay-dark">trabalhos</em></h2>
+        <h2 class="<?= $h2 ?>">Galeria de trabalhos</h2>
       </div>
       <p class="lg:col-span-4 lg:col-start-9 self-end text-ink/60 leading-relaxed reveal">Clique em um trabalho para ver todas as fotos. Gostou? Peça um orçamento parecido direto pelo WhatsApp.</p>
     </div>
@@ -376,7 +353,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
       <p class="text-ink/50 border border-dashed border-ink/15 p-12 text-center">Em breve, fotos dos nossos trabalhos.</p>
     <?php endif; ?>
 
-    <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+    <div id="grid" class="grid items-start sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
       <?php foreach ($projects as $p): if (empty($p['images'])) continue; ?>
       <button type="button" class="project-card group text-left reveal" data-cat="<?= e($p['category']) ?>" data-open="<?= e($p['id']) ?>">
         <div class="relative aspect-[4/5] overflow-hidden bg-sand">
@@ -386,7 +363,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
           <?php if (count($p['images']) > 1): ?><span class="absolute top-4 right-4 rounded-full bg-cream/90 text-ink text-xs font-semibold px-3 py-1"><?= count($p['images']) ?> fotos</span><?php endif; ?>
         </div>
         <div class="pt-5">
-          <p class="eyebrow text-clay-dark mb-2"><?= e($cats[$p['category']] ?? 'Outros') ?><?php if (!empty($p['location'])): ?> <span class="text-stone">· <?= e($p['location']) ?></span><?php endif; ?></p>
+          <p class="text-sm text-ink/70 mb-1.5"><?= e($cats[$p['category']] ?? 'Outros') ?><?php if (!empty($p['location'])): ?> · <?= e($p['location']) ?><?php endif; ?></p>
           <h3 class="font-display text-2xl leading-snug group-hover:text-clay-dark transition"><?= e($p['title']) ?></h3>
         </div>
       </button>
@@ -403,17 +380,16 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
       <img src="<?= e(img_url(setting('about_image'))) ?>" alt="Ambiente decorado pela <?= e($company) ?>" loading="lazy" class="w-full aspect-[4/5] object-cover rounded-t-[999px]">
       <?php endif; ?>
       <div class="absolute -bottom-6 -right-4 sm:-right-8 bg-clay text-ink p-6 max-w-[16rem]">
-        <p class="eyebrow mb-2">Loja física</p>
+        <p class="font-semibold mb-1">Loja física</p>
         <p class="text-sm leading-relaxed"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></p>
       </div>
     </div>
     <div class="lg:col-span-7 reveal">
-      <p class="eyebrow text-clay mb-5">Sobre a <?= e($company) ?></p>
       <h2 class="<?= $h2 ?> mb-8"><?= e(soft_case(setting('about_title'))) ?></h2>
       <div class="text-lg text-cream/70 leading-relaxed space-y-4"><?= nl(setting('about_text')) ?></div>
       <?php if (setting('about_quote')): ?>
       <blockquote class="mt-10 border-l-2 border-clay pl-6">
-        <p class="font-display italic text-2xl leading-snug">“<?= e(setting('about_quote')) ?>”</p>
+        <p class="font-display text-2xl leading-snug">“<?= e(setting('about_quote')) ?>”</p>
         <footer class="text-sm text-cream/50 mt-3">— <?= e($company) ?></footer>
       </blockquote>
       <?php endif; ?>
@@ -430,8 +406,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <section id="processo" class="py-24 lg:py-32 bg-linen text-ink">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="max-w-2xl mb-16 reveal">
-      <p class="eyebrow text-clay-dark mb-5">Como funciona</p>
-      <h2 class="<?= $h2 ?>">Simples, do primeiro oi <em class="italic text-clay-dark">ao acabamento.</em></h2>
+      <h2 class="<?= $h2 ?>">Simples, do primeiro oi ao acabamento.</h2>
     </div>
     <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
       <?php foreach ([
@@ -441,7 +416,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
         ['Instalação', 'Nossa equipe instala, confere o acabamento e explica os cuidados de uso.'],
       ] as $i => [$t, $d]): ?>
       <li class="relative border-t border-ink/15 pt-8 reveal">
-        <span class="font-display italic text-6xl text-clay leading-none"><?= $i + 1 ?></span>
+        <span class="font-display text-6xl text-clay leading-none"><?= $i + 1 ?></span>
         <h3 class="font-display text-2xl mt-5 mb-3"><?= e($t) ?></h3>
         <p class="text-ink/60 leading-relaxed"><?= e($d) ?></p>
       </li>
@@ -456,8 +431,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
     <div class="grid lg:grid-cols-12 gap-8 mb-12">
       <div class="lg:col-span-7 reveal">
-        <p class="eyebrow <?= $d ? 'text-clay' : 'text-clay-dark' ?> mb-5">Reformas e manutenção</p>
-        <h2 class="<?= $h2 ?>">Antes <em class="italic <?= $d ? 'text-clay' : 'text-clay-dark' ?>">e depois</em></h2>
+        <h2 class="<?= $h2 ?>">Antes e depois</h2>
       </div>
       <p class="lg:col-span-4 lg:col-start-9 self-end <?= $d ? 'text-cream/60' : 'text-ink/60' ?> leading-relaxed reveal">Arraste a linha no meio da foto para comparar como estava e como ficou.</p>
     </div>
@@ -475,7 +449,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
           <input type="range" min="0" max="100" value="50" class="absolute inset-0 size-full opacity-0" aria-label="Comparar antes e depois: <?= e($p['title']) ?>">
         </div>
         <figcaption class="pt-5">
-          <p class="eyebrow <?= $d ? 'text-clay' : 'text-clay-dark' ?> mb-2"><?= e($cats[$p['category']] ?? 'Outros') ?></p>
+          <p class="text-sm opacity-70 mb-1.5"><?= e($cats[$p['category']] ?? 'Outros') ?></p>
           <h3 class="font-display text-2xl"><?= e($p['title']) ?></h3>
         </figcaption>
       </figure>
@@ -489,8 +463,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <!-- ============ DEPOIMENTOS ============ -->
 <section class="py-24 lg:py-32 <?= $d ? 'bg-ink' : 'bg-sand text-ink' ?>">
   <div class="mx-auto max-w-7xl px-5 lg:px-8">
-    <p class="eyebrow <?= $d ? 'text-clay' : 'text-clay-dark' ?> mb-5 reveal">Depoimentos</p>
-    <h2 class="<?= $h2 ?> mb-14 reveal">O que dizem <em class="italic <?= $d ? 'text-clay' : 'text-clay-dark' ?>">nossos clientes</em></h2>
+    <h2 class="<?= $h2 ?> mb-14 reveal">O que dizem nossos clientes</h2>
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       <?php foreach ($testimonials as $t): ?>
       <figure class="<?= $d ? 'bg-ink-2' : 'bg-linen' ?> p-8 flex flex-col reveal">
@@ -511,22 +484,22 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 // Contato: tom oposto ao da seção anterior; o formulário fica no tom contrário ao da seção.
 $cd = $flip();
 $formBox = $cd ? 'bg-linen text-ink' : 'bg-ink text-cream';
-$line = $cd ? 'border-ink/20' : 'border-white/25';
-$chip = $cd ? 'border-ink/20' : 'border-white/20';
+$line = $cd ? 'border-ink/60 focus:border-clay-dark placeholder:text-ink/65' : 'border-white/55 focus:border-clay placeholder:text-cream/65';
+$chip = $cd ? 'border-ink/50' : 'border-white/50';
+$label = 'text-[15px] font-semibold';
 ?>
 <!-- ============ ORÇAMENTO + CONTATO ============ -->
 <section id="contato" class="py-24 lg:py-32 <?= $cd ? 'bg-ink' : 'bg-cream text-ink' ?>">
   <div class="mx-auto max-w-7xl px-5 lg:px-8 grid lg:grid-cols-12 gap-12">
     <div class="lg:col-span-5 reveal">
-      <p class="eyebrow <?= $cd ? 'text-clay' : 'text-clay-dark' ?> mb-5">Orçamento sem compromisso</p>
-      <h2 class="<?= $h2 ?> mb-6">Vamos deixar seu ambiente <em class="italic <?= $cd ? 'text-clay' : 'text-clay-dark' ?>">do seu jeito?</em></h2>
+      <h2 class="<?= $h2 ?> mb-6">Vamos deixar seu ambiente do seu jeito?</h2>
       <p class="<?= $cd ? 'text-cream/65' : 'text-ink/65' ?> text-lg leading-relaxed mb-10">Preencha e envie: a mensagem abre pronta no WhatsApp da <?= e($company) ?>.</p>
 
       <dl class="divide-y <?= $cd ? 'divide-white/10 border-white/10' : 'divide-ink/10 border-ink/10' ?> border-y">
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="eyebrow text-stone pt-1">WhatsApp</dt><dd class="col-span-2"><a class="font-semibold hover:text-clay" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener"><?= e(setting('phone')) ?></a></dd></div>
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="eyebrow text-stone pt-1">Endereço</dt><dd class="col-span-2"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></dd></div>
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="eyebrow text-stone pt-1">Horário</dt><dd class="col-span-2"><?= e(setting('hours')) ?></dd></div>
-        <?php if (setting('email')): ?><div class="py-4 grid grid-cols-3 gap-4"><dt class="eyebrow text-stone pt-1">E-mail</dt><dd class="col-span-2"><a class="hover:text-clay" href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></dd></div><?php endif; ?>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">WhatsApp</dt><dd class="col-span-2"><a class="font-semibold hover:text-clay" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener"><?= e(setting('phone')) ?></a></dd></div>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">Endereço</dt><dd class="col-span-2"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></dd></div>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">Horário</dt><dd class="col-span-2"><?= e(setting('hours')) ?></dd></div>
+        <?php if (setting('email')): ?><div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">E-mail</dt><dd class="col-span-2"><a class="hover:text-clay" href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></dd></div><?php endif; ?>
       </dl>
       <?php $pill = 'rounded-full border px-5 py-2.5 text-sm font-medium transition ' . ($cd ? 'border-white/25 hover:bg-cream hover:text-ink' : 'border-ink/25 hover:bg-ink hover:text-cream'); ?>
       <div class="flex flex-wrap gap-3 mt-8">
@@ -541,27 +514,27 @@ $chip = $cd ? 'border-ink/20' : 'border-white/20';
       <form id="quoteForm" class="<?= $formBox ?> p-7 sm:p-10 grid sm:grid-cols-2 gap-6">
         <p class="sm:col-span-2 font-display text-2xl">Pedido de orçamento</p>
         <label class="block sm:col-span-1">
-          <span class="eyebrow text-stone">Seu nome</span>
-          <input name="nome" required autocomplete="name" class="mt-2 w-full bg-transparent border-b <?= $line ?> py-3 outline-none focus:border-clay transition placeholder:opacity-50" placeholder="Como podemos te chamar?">
+          <span class="<?= $label ?>">Seu nome</span>
+          <input name="nome" required autocomplete="name" class="mt-2 w-full rounded-md bg-transparent border <?= $line ?> px-4 py-3 focus:outline-2 focus:outline-offset-1 focus:outline-clay-dark transition" placeholder="Como podemos te chamar?">
         </label>
         <label class="block sm:col-span-1">
-          <span class="eyebrow text-stone">Bairro / cidade</span>
-          <input name="local" autocomplete="address-level2" class="mt-2 w-full bg-transparent border-b <?= $line ?> py-3 outline-none focus:border-clay transition placeholder:opacity-50" placeholder="Ex.: Centro, Itanhaém">
+          <span class="<?= $label ?>">Bairro / cidade</span>
+          <input name="local" autocomplete="address-level2" class="mt-2 w-full rounded-md bg-transparent border <?= $line ?> px-4 py-3 focus:outline-2 focus:outline-offset-1 focus:outline-clay-dark transition" placeholder="Ex.: Centro, Itanhaém">
         </label>
         <fieldset class="sm:col-span-2">
-          <legend class="eyebrow text-stone mb-3">O que você precisa?</legend>
+          <legend class="<?= $label ?> mb-3">O que você precisa?</legend>
           <div class="flex flex-wrap gap-2">
             <?php foreach ($services as $sv): ?>
             <label class="cursor-pointer">
               <input type="checkbox" name="servico" value="<?= e($sv['title']) ?>" class="peer sr-only">
-              <span class="inline-block rounded-full border <?= $chip ?> px-4 py-2 text-sm peer-checked:bg-clay peer-checked:border-clay peer-checked:text-ink peer-focus-visible:ring-2 ring-clay transition"><?= e($sv['title']) ?></span>
+              <span class="inline-flex items-center min-h-11 rounded-full border <?= $chip ?> px-4 text-[15px] peer-checked:bg-clay peer-checked:border-clay peer-checked:text-ink peer-focus-visible:ring-2 ring-offset-2 ring-clay-dark transition"><?= e($sv['title']) ?></span>
             </label>
             <?php endforeach; ?>
           </div>
         </fieldset>
         <label class="block sm:col-span-2">
-          <span class="eyebrow text-stone">Detalhes (opcional)</span>
-          <textarea name="msg" rows="3" class="mt-2 w-full bg-transparent border-b <?= $line ?> py-3 outline-none focus:border-clay transition resize-none placeholder:opacity-50" placeholder="Quantas janelas, medidas aproximadas, cor desejada..."></textarea>
+          <span class="<?= $label ?>">Detalhes (opcional)</span>
+          <textarea name="msg" rows="3" class="mt-2 w-full rounded-md bg-transparent border <?= $line ?> px-4 py-3 focus:outline-2 focus:outline-offset-1 focus:outline-clay-dark transition resize-none" placeholder="Quantas janelas, medidas aproximadas, cor desejada..."></textarea>
         </label>
         <button class="sm:col-span-2 mt-2 inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-7 py-4 font-semibold hover:brightness-110 transition">
           <?= $waIcon ?> Enviar pelo WhatsApp
@@ -579,18 +552,18 @@ $chip = $cd ? 'border-ink/20' : 'border-white/20';
   <div class="mx-auto max-w-7xl px-5 lg:px-8 py-16 grid md:grid-cols-12 gap-10">
     <div class="md:col-span-5">
       <?= logo_full($company, 'lg') ?>
-      <p class="font-display italic text-lg text-clay mt-6">Instalação · Manutenção · Orçamento grátis</p>
+      <p class="text-cream/80 mt-6">Instalação · Manutenção · Orçamento grátis</p>
       <p class="text-cream/60 mt-3 max-w-sm"><?= e(setting('tagline')) ?> em <?= e(setting('city')) ?>.</p>
     </div>
     <div class="md:col-span-3 text-cream/60 space-y-3 text-sm">
-      <p class="eyebrow text-cream">Navegação</p>
+      <p class="font-semibold text-cream">Navegação</p>
       <a class="block hover:text-cream" href="#servicos">Serviços</a>
       <a class="block hover:text-cream" href="#trabalhos">Trabalhos</a>
       <a class="block hover:text-cream" href="#empresa">Empresa</a>
       <a class="block hover:text-cream" href="#contato">Contato</a>
     </div>
     <div class="md:col-span-4 text-cream/60 space-y-2 text-sm">
-      <p class="eyebrow text-cream mb-3">Contato</p>
+      <p class="font-semibold text-cream mb-3">Contato</p>
       <p><?= e(setting('address')) ?> — <?= e(setting('city')) ?></p>
       <p><?= e(setting('phone')) ?></p>
       <p><?= e(setting('hours')) ?></p>
@@ -620,22 +593,23 @@ $chip = $cd ? 'border-ink/20' : 'border-white/20';
 <!-- Lightbox -->
 <div id="lightbox" class="fixed inset-0 z-50 hidden bg-ink/97 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <div class="h-full flex flex-col lg:flex-row">
-    <div class="relative flex-1 min-h-0 flex items-center justify-center p-4 lg:p-10">
+    <button id="lbClose" class="absolute top-3 right-3 z-10 size-12 grid place-items-center rounded-full bg-ink/85 border border-white/30 text-xl hover:bg-cream hover:text-ink transition" aria-label="Fechar">✕</button>
+    <div id="lbStage" class="relative flex-1 min-h-0 flex items-center justify-center p-4 pt-18 lg:p-10">
       <img id="lbImg" src="" alt="" class="max-h-full max-w-full object-contain">
       <button id="lbPrev" class="absolute left-3 top-1/2 -translate-y-1/2 size-12 grid place-items-center rounded-full bg-ink/70 border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Foto anterior">←</button>
       <button id="lbNext" class="absolute right-3 top-1/2 -translate-y-1/2 size-12 grid place-items-center rounded-full bg-ink/70 border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Próxima foto">→</button>
-      <span id="lbCount" class="absolute bottom-4 left-1/2 -translate-x-1/2 font-display italic text-cream/60"></span>
+      <span id="lbCount" class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/75 px-3 py-1 text-sm text-cream"></span>
     </div>
-    <aside class="lg:w-[400px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 p-6 lg:p-10 flex flex-col max-h-[45vh] lg:max-h-none overflow-y-auto">
-      <button id="lbClose" class="self-end text-sm text-cream/60 hover:text-cream mb-6">Fechar ✕</button>
-      <p id="lbCat" class="eyebrow text-clay mb-2"></p>
-      <h3 id="lbTitle" class="font-display text-3xl leading-tight mb-2"></h3>
-      <p id="lbLoc" class="text-sm text-stone mb-6"></p>
-      <p id="lbDesc" class="text-cream/70 leading-relaxed"></p>
-      <div id="lbThumbs" class="grid grid-cols-4 gap-2 mt-8"></div>
-      <a id="lbWa" href="#" target="_blank" rel="noopener" class="mt-auto pt-8">
-        <span class="flex items-center justify-center gap-2 rounded-full bg-wa text-ink px-5 py-4 font-semibold hover:brightness-110 transition"><?= $waIcon ?> Quero um orçamento parecido</span>
-      </a>
+    <aside class="lg:w-[400px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col max-h-[48dvh] lg:max-h-none lg:h-full bg-ink">
+      <div class="flex-1 min-h-0 overflow-y-auto p-6 lg:p-10 lg:pt-20">
+        <h3 id="lbTitle" class="font-display text-2xl lg:text-3xl leading-tight mb-1 lg:pr-6"></h3>
+        <p class="text-sm text-cream/70 mb-4"><span id="lbCat"></span><span id="lbLoc"></span></p>
+        <p id="lbDesc" class="text-cream/80 leading-relaxed"></p>
+        <div id="lbThumbs" class="grid grid-cols-4 gap-2 mt-6 p-0.5"></div>
+      </div>
+      <div class="shrink-0 border-t border-white/10 p-4 lg:p-6">
+        <a id="lbWa" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 rounded-full bg-wa text-ink px-5 py-4 font-semibold hover:brightness-110 transition"><?= $waIcon ?> Quero um orçamento parecido</a>
+      </div>
     </aside>
   </div>
 </div>

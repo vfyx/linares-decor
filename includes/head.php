@@ -17,6 +17,7 @@
     --color-sand: #e5e1d6;
     --color-stone: #8a867c;
     --color-clay: #b8794f;
+    --color-clay-light: #e0a87f;
     --color-clay-dark: #9a6140;
     --color-wa: #25d366;
     --font-display: "Fraunces", Georgia, "Times New Roman", serif;

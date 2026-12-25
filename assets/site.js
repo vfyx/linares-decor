@@ -69,7 +69,7 @@
     img = 0; lastFocus = document.activeElement;
     $('#lbTitle').textContent = cur.title;
     $('#lbCat').textContent = cur.categoryLabel;
-    $('#lbLoc').textContent = cur.location;
+    $('#lbLoc').textContent = cur.location ? ` · ${cur.location}` : '';
     $('#lbDesc').textContent = cur.description;
     $('#lbWa').href = waUrl(`Olá! Vi o trabalho "${cur.title}" no site da ${LD.company} e quero um orçamento parecido.`);
     const thumbs = $('#lbThumbs'); thumbs.innerHTML = '';
@@ -84,9 +84,15 @@
     render();
     lb.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    history.pushState({ foto: true }, ''); // o Voltar do celular fecha a foto em vez de sair do site
     $('#lbClose').focus();
   };
-  const close = () => { lb.classList.add('hidden'); document.body.style.overflow = ''; lastFocus?.focus(); };
+  const hide = () => {
+    if (lb.classList.contains('hidden')) return;
+    lb.classList.add('hidden'); document.body.style.overflow = ''; lastFocus?.focus({ preventScroll: true });
+  };
+  const close = () => { hide(); if (history.state?.foto) history.back(); };
+  window.addEventListener('popstate', hide);
   const step = (d) => { if (!cur) return; img = (img + d + cur.images.length) % cur.images.length; render(); };
 
   document.addEventListener('click', e => {
@@ -96,10 +102,16 @@
   $('#lbClose').addEventListener('click', close);
   $('#lbPrev').addEventListener('click', () => step(-1));
   $('#lbNext').addEventListener('click', () => step(1));
-  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.id === 'lbStage') close(); });
   document.addEventListener('keydown', e => {
     if (lb.classList.contains('hidden')) return;
     if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { // mantém o foco dentro da foto ampliada
+      const f = $$('button, a', lb).filter(el => el.offsetParent !== null);
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });

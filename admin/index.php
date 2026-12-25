@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s = load_data('settings');
             $fields = ['company','tagline','whatsapp','phone','email','address','city','hours','instagram','facebook','region',
                 'hero_title_1','hero_title_2','hero_subtitle','about_title','about_text','about_quote',
-                'stat1_value','stat1_label','stat2_value','stat2_label','stat3_value','stat3_label','notice','wa_default_message'];
+                'notice','wa_default_message'];
             foreach ($fields as $f) $s[$f] = post($f);
             $s['whatsapp'] = preg_replace('/\D/', '', $s['whatsapp']);
             if (strlen($s['whatsapp']) <= 11 && $s['whatsapp'] !== '') $s['whatsapp'] = '55' . $s['whatsapp'];
@@ -476,12 +476,6 @@ function field(string $label, string $name, string $value, string $cls, string $
       <?= field('Faixa superior (região)', 'region', $s['region'] ?? '', $input) ?>
       <div></div>
       <div class="md:col-span-2"><?= field('Texto de apresentação', 'hero_subtitle', $s['hero_subtitle'] ?? '', $input, 'textarea') ?></div>
-      <?php for ($n = 1; $n <= 3; $n++): ?>
-      <div class="grid grid-cols-2 gap-3 md:col-span-2 lg:col-span-1">
-        <?= field("Número $n", "stat{$n}_value", $s["stat{$n}_value"] ?? '', $input) ?>
-        <?= field("Legenda $n", "stat{$n}_label", $s["stat{$n}_label"] ?? '', $input) ?>
-      </div>
-      <?php endfor; ?>
       <div class="md:col-span-2">
         <p class="label-mono text-stone mb-2">Foto de fundo</p>
         <div class="flex flex-wrap items-center gap-4">
