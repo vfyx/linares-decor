@@ -29,6 +29,14 @@
   }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
+  /* Botão flutuante: no celular e no tablet, some onde já há um botão de WhatsApp (topo, contato e rodapé). No computador fica sempre visível (ver CSS). */
+  const waFloat = $('#waFloat'), covered = new Set();
+  const waIo = new IntersectionObserver(entries => {
+    entries.forEach(en => covered[en.isIntersecting ? 'add' : 'delete'](en.target));
+    waFloat.classList.toggle('wa-off', covered.size > 0);
+  });
+  if (waFloat) $$('#inicio, #contato, body > footer').forEach(el => waIo.observe(el));
+
   /* Galeria: filtro e "Ver mais" */
   const cards = $$('.project-card'), moreBtn = $('#moreBtn');
   const pageSize = Number(moreBtn?.dataset.step) || 9;
