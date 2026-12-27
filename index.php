@@ -189,12 +189,15 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <!-- ============ HERO (escuro) ============ -->
 <section id="inicio" class="relative min-h-[calc(100svh-4rem)] flex flex-col overflow-hidden grain">
   <?php if (setting('hero_image')): ?>
-  <img src="<?= e(img_url(setting('hero_image'))) ?>" alt="" class="kenburns absolute inset-0 size-full object-cover object-[86%_50%] lg:object-center" fetchpriority="high">
+  <!-- Celular: foto ao fundo. Computador: foto na metade direita, abaixo da faixa, sem sombra. (Versão em tela cheia: tag git "topo-tela-cheia") -->
+  <div class="absolute inset-0 lg:top-[45px] lg:left-auto lg:w-[48%] overflow-hidden">
+    <img src="<?= e(img_url(setting('hero_image'))) ?>" alt="" class="kenburns size-full object-cover object-[86%_50%] lg:object-[72%_8%]" fetchpriority="high">
+  </div>
   <?php endif; ?>
-  <div class="absolute inset-0 bg-gradient-to-t from-ink from-10% via-ink/75 via-50% to-ink/0 lg:from-0% lg:via-ink/50 lg:via-45% lg:to-ink/0"></div>
-  <div class="absolute inset-0 bg-gradient-to-r from-ink/40 via-ink/15 to-transparent lg:from-ink/75 lg:via-ink/30"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink from-10% via-ink/75 via-50% to-ink/0 lg:hidden"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-ink/40 via-ink/15 to-transparent lg:hidden"></div>
 
-  <div class="relative border-b border-white/10 bg-ink/65">
+  <div class="relative border-b border-white/10 bg-ink/65 lg:bg-ink">
     <div class="mx-auto max-w-7xl px-5 lg:px-8 py-3 flex flex-wrap gap-x-8 gap-y-1 text-sm text-cream/90">
       <span><?= e(setting('region')) ?></span>
       <span class="hidden sm:inline">Projeto, produção e instalação</span>
@@ -202,20 +205,22 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
     </div>
   </div>
 
-  <div class="relative flex-1 mx-auto w-full max-w-7xl px-5 lg:px-8 flex flex-col justify-end pb-14 pt-24">
-    <h1 class="font-display font-light leading-[0.95] text-[clamp(3.2rem,10vw,8.6rem)] reveal">
-      <?= e(soft_case(setting('hero_title_1', 'Seu ambiente,'))) ?><br>
-      <em class="italic font-normal text-clay-light"><?= e(soft_case(setting('hero_title_2', 'sob medida.'))) ?></em>
-    </h1>
-    <div class="mt-10 grid lg:grid-cols-12 gap-10 items-end">
-      <p class="lg:col-span-5 text-lg text-cream/80 leading-relaxed reveal"><?= e(setting('hero_subtitle')) ?></p>
-      <div class="lg:col-span-7 flex flex-col sm:flex-row lg:justify-end gap-3 reveal">
-        <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-4 sm:px-7 py-4 font-semibold hover:brightness-110 transition">
-          <?= $waIcon ?> Pedir orçamento no WhatsApp
-        </a>
-        <a href="#trabalhos" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full border border-cream/40 px-4 sm:px-7 py-4 font-medium hover:bg-cream hover:text-ink transition">
-          Ver trabalhos feitos <span aria-hidden="true">→</span>
-        </a>
+  <div class="relative flex-1 mx-auto w-full max-w-7xl px-5 lg:px-8 flex flex-col justify-end lg:justify-center pb-14 pt-24 lg:py-14">
+    <div class="lg:w-[calc(52vw-max(2rem,50vw-38rem)-3rem)]">
+      <h1 class="font-display font-light leading-[0.95] text-[clamp(3.2rem,10vw,8.6rem)] lg:text-[clamp(4.2rem,6.5vw,6.1rem)] reveal">
+        <?= e(soft_case(setting('hero_title_1', 'Seu ambiente,'))) ?><br>
+        <em class="italic font-normal text-clay-light"><?= e(soft_case(setting('hero_title_2', 'sob medida.'))) ?></em>
+      </h1>
+      <div class="mt-10 grid gap-10 lg:gap-9">
+        <p class="max-w-xl text-lg text-cream/80 leading-relaxed reveal"><?= e(setting('hero_subtitle')) ?></p>
+        <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 reveal">
+          <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-4 sm:px-7 py-4 font-semibold hover:brightness-110 transition">
+            <?= $waIcon ?> Pedir orçamento no WhatsApp
+          </a>
+          <a href="#trabalhos" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full border border-cream/40 px-4 sm:px-7 py-4 font-medium hover:bg-cream hover:text-ink transition">
+            Ver trabalhos feitos <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
