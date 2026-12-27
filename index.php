@@ -63,15 +63,6 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <meta property="og:title" content="<?= e($pageTitle) ?>">
 <meta property="og:description" content="<?= e(setting('hero_subtitle')) ?>">
 <?php if (setting('hero_image')): ?><meta property="og:image" content="<?= e(img_url(setting('hero_image'))) ?>"><?php endif; ?>
-<script>
-  // Abertura de cortina: só na primeira visita da sessão e só para quem não pediu menos movimento.
-  try {
-    if (!sessionStorage.getItem('ldCurtain') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('curtain');
-      sessionStorage.setItem('ldCurtain', '1');
-    }
-  } catch (e) {}
-</script>
 <?php include __DIR__ . '/includes/head.php'; ?>
 <script type="application/ld+json">
 <?= json_encode([
@@ -91,24 +82,9 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   .grain::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.06;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-  /* Cortina de abertura */
-  #curtain { display: none; }
-  html.curtain #curtain { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: none; animation: curtainGone 0s linear 2.7s forwards; }
-  .curtain-panel { position: absolute; top: 0; bottom: 0; width: 50.5%;
-    background:
-      linear-gradient(180deg, rgba(0,0,0,.45) 0, transparent 18%, transparent 80%, rgba(0,0,0,.35) 100%),
-      repeating-linear-gradient(90deg, #2a1e17 0, #4a3326 14px, #6a4a37 26px, #4a3326 38px, #2a1e17 52px);
-    box-shadow: inset 0 0 80px rgba(0,0,0,.55); will-change: transform; }
-  .curtain-panel.l { left: 0; transform-origin: left center; animation: openL 1.6s cubic-bezier(.75,0,.25,1) .85s forwards; }
-  .curtain-panel.r { right: 0; transform-origin: right center; animation: openR 1.6s cubic-bezier(.75,0,.25,1) .85s forwards; }
-  .curtain-rod { position: absolute; top: 0; inset-inline: 0; height: 14px; background: linear-gradient(#1b1411, #3b2a20); box-shadow: 0 6px 18px rgba(0,0,0,.5); animation: fadeOut .5s ease 1.9s forwards; }
-  .curtain-logo { position: absolute; inset: 0; display: grid; place-items: center; animation: fadeOut .45s ease .6s forwards; }
-  .curtain-logo img { width: min(62vw, 380px); height: auto; filter: drop-shadow(0 6px 24px rgba(0,0,0,.6)); animation: logoIn .7s ease both; }
-  @keyframes openL { 70% { transform: scaleX(.14); } 100% { transform: translateX(-100%) scaleX(.14); } }
-  @keyframes openR { 70% { transform: scaleX(.14); } 100% { transform: translateX(100%) scaleX(.14); } }
-  @keyframes fadeOut { to { opacity: 0; } }
-  @keyframes logoIn { from { opacity: 0; transform: translateY(8px) scale(.97); } }
-  @keyframes curtainGone { to { visibility: hidden; } }
+  /* Abertura: a tela escura esmaece e revela o site */
+  #fade { position: fixed; inset: 0; z-index: 100; background: #121212; pointer-events: none; animation: fadeAway 1.2s ease-in-out .15s both; }
+  @keyframes fadeAway { to { opacity: 0; visibility: hidden; } }
 
   /* Menu do celular: painel de tela cheia sob o cabeçalho */
   .burger { position: relative; width: 18px; height: 12px; display: block; }
@@ -138,17 +114,12 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   .ba input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 100vh; background: transparent; }
   .ba input[type=range]::-moz-range-thumb { width: 48px; height: 100vh; background: transparent; border: 0; }
 
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } .kenburns { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } .kenburns { animation:none; } #fade { display:none; } }
 </style>
 </head>
 <body class="bg-ink text-cream overflow-x-clip selection:bg-clay selection:text-ink">
 
-<div id="curtain" aria-hidden="true">
-  <div class="curtain-panel l"></div>
-  <div class="curtain-panel r"></div>
-  <div class="curtain-rod"></div>
-  <div class="curtain-logo"><img src="assets/logo-linares-branca.png" alt=""></div>
-</div>
+<div id="fade" aria-hidden="true"></div>
 
 <?php if (setting('notice')): ?>
 <div class="bg-clay text-ink text-center text-sm font-medium px-4 py-2 relative z-50"><?= e(setting('notice')) ?></div>
