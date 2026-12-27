@@ -191,11 +191,11 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   <?php if (setting('hero_image')): ?>
   <img src="<?= e(img_url(setting('hero_image'))) ?>" alt="" class="kenburns absolute inset-0 size-full object-cover object-[86%_50%] lg:object-center" fetchpriority="high">
   <?php endif; ?>
-  <div class="absolute inset-0 bg-gradient-to-t from-ink from-10% via-ink/80 via-55% to-ink/10 lg:from-0% lg:via-ink/65 lg:via-50% lg:to-ink/25"></div>
-  <div class="absolute inset-0 bg-gradient-to-r from-ink/45 via-ink/20 to-transparent lg:from-ink/85 lg:via-ink/25"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink from-10% via-ink/75 via-50% to-ink/0 lg:from-0% lg:via-ink/50 lg:via-45% lg:to-ink/0"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-ink/40 via-ink/15 to-transparent lg:from-ink/75 lg:via-ink/30"></div>
 
-  <div class="relative border-b border-white/10">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-3 flex flex-wrap gap-x-8 gap-y-1 text-sm text-cream/75">
+  <div class="relative border-b border-white/10 bg-ink/65">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-3 flex flex-wrap gap-x-8 gap-y-1 text-sm text-cream/90">
       <span><?= e(setting('region')) ?></span>
       <span class="hidden sm:inline">Projeto, produção e instalação</span>
       <span class="ml-auto hidden md:inline"><?= e(setting('hours')) ?></span>
