@@ -9,7 +9,7 @@ define('ROOT', dirname(__DIR__));
 define('DATA_DIR', ROOT . '/data');
 define('UPLOAD_DIR', ROOT . '/uploads');
 define('UPLOAD_URL', 'uploads');
-define('MAX_UPLOAD_BYTES', 8 * 1024 * 1024);
+define('MAX_UPLOAD_BYTES', 16 * 1024 * 1024);
 
 date_default_timezone_set('America/Sao_Paulo');
 
@@ -145,6 +145,11 @@ function csrf_field(): string
 
 function check_csrf(): void
 {
+    // Envio maior que o limite do servidor: o PHP descarta tudo, inclusive o código de segurança.
+    if (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        http_response_code(413);
+        exit('As fotos juntas passaram do limite do servidor. Volte e envie menos fotos por vez.');
+    }
     $ok = isset($_POST['csrf']) && hash_equals(csrf_token(), (string) $_POST['csrf']);
     if (!$ok) {
         http_response_code(400);
@@ -197,12 +202,16 @@ function files_list(string $field): array
 function save_upload(array $file, array &$errors): ?string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
+    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+        $errors[] = '"' . $file['name'] . '" é maior do que o servidor aceita (' . ini_get('upload_max_filesize') . ').';
+        return null;
+    }
     if ($file['error'] !== UPLOAD_ERR_OK) {
         $errors[] = 'Falha ao enviar "' . $file['name'] . '" (código ' . $file['error'] . ').';
         return null;
     }
     if ($file['size'] > MAX_UPLOAD_BYTES) {
-        $errors[] = '"' . $file['name'] . '" passa de 8 MB.';
+        $errors[] = '"' . $file['name'] . '" passa de 16 MB.';
         return null;
     }
     $info = @getimagesize($file['tmp_name']);
@@ -223,12 +232,37 @@ function save_upload(array $file, array &$errors): ?string
     return UPLOAD_URL . '/' . $name;
 }
 
+/**
+ * Posição da câmera gravada na foto (1 = normal, 3 = de ponta-cabeça, 6 e 8 = deitada).
+ * Lida direto do arquivo para não depender da extensão exif.
+ */
+function jpeg_orientation(string $path): int
+{
+    $d = (string) file_get_contents($path, false, null, 0, 131072);
+    $p = strpos($d, "Exif\0\0");
+    if ($p === false) return 1;
+    $t = substr($d, $p + 6);
+    $le = str_starts_with($t, 'II');
+    $u16 = fn(int $o): int => $o >= 0 && strlen($t) >= $o + 2 ? unpack($le ? 'v' : 'n', $t, $o)[1] : 0;
+    $u32 = fn(int $o): int => $o >= 0 && strlen($t) >= $o + 4 ? unpack($le ? 'V' : 'N', $t, $o)[1] : 0;
+    $ifd = $u32(4);
+    for ($i = 0, $n = min($u16($ifd), 200); $i < $n; $i++) {
+        $o = $ifd + 2 + $i * 12;
+        if ($u16($o) === 0x0112) return $u16($o + 8);
+    }
+    return 1;
+}
+
 /** Reduz imagens muito grandes (se a extensão GD estiver disponível). */
 function resize_image(string $path, int $type, int $max): void
 {
     if (!function_exists('imagecreatetruecolor')) return;
     [$w, $h] = getimagesize($path);
     if ($w <= $max && $h <= $max) return;
+    @ini_set('memory_limit', '512M');
+    if ($w * $h * 5 > 400 * 1024 * 1024) return; // grande demais para abrir na memória: mantém a original
+    // Ao regravar, a foto perde a informação de posição; por isso ela é girada de verdade aqui.
+    $turn = $type === IMAGETYPE_JPEG ? ([3 => 180, 6 => 270, 8 => 90][jpeg_orientation($path)] ?? 0) : 0;
     $ratio = min($max / $w, $max / $h);
     $nw = (int) round($w * $ratio);
     $nh = (int) round($h * $ratio);
@@ -243,6 +277,7 @@ function resize_image(string $path, int $type, int $max): void
     imagealphablending($dst, false);
     imagesavealpha($dst, true);
     imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    if ($turn) $dst = imagerotate($dst, $turn, 0);
     match ($type) {
         IMAGETYPE_JPEG => imagejpeg($dst, $path, 85),
         IMAGETYPE_PNG  => imagepng($dst, $path, 8),
@@ -250,11 +285,18 @@ function resize_image(string $path, int $type, int $max): void
     };
 }
 
-/** Apaga um arquivo de upload local (ignora URLs externas). */
+/** Apaga um arquivo de upload local (ignora URLs externas e fotos usadas em outro lugar do site). */
 function delete_upload(?string $src): void
 {
     $src = (string) $src;
     if (!str_starts_with($src, UPLOAD_URL . '/')) return;
+    // Chamada antes de salvar: 1 uso é o que está sendo removido; mais de 1 significa que outra parte ainda precisa dela.
+    $uses = 0;
+    foreach (['projects', 'services', 'settings'] as $name) {
+        $data = load_data($name);
+        array_walk_recursive($data, function ($v) use ($src, &$uses) { if ($v === $src) $uses++; });
+    }
+    if ($uses > 1) return;
     $path = UPLOAD_DIR . '/' . basename($src);
     if (is_file($path)) @unlink($path);
 }

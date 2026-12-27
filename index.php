@@ -331,12 +331,14 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 
     <?php
     // O primeiro trabalho aparece grande. No celular são 2 colunas, e o último ocupa a linha toda quando sobra sozinho.
-    $total = count($gallery);
+    // Só os primeiros aparecem de início; o botão "Ver mais" mostra o resto.
+    $limit = 9;
+    $total = min(count($gallery), $limit);
     $rest = $total >= 3 ? $total - 1 : $total;
     ?>
     <div id="grid" class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10">
       <?php foreach ($gallery as $i => $p): ?>
-      <button type="button" class="project-card group reveal <?= $total >= 3 && $i === 0 ? 'is-big' : '' ?> <?= $rest % 2 && $i === $total - 1 ? 'is-wide' : '' ?>" data-cat="<?= e($p['category']) ?>" data-open="<?= e($p['id']) ?>">
+      <button type="button" class="project-card group reveal <?= $total >= 3 && $i === 0 ? 'is-big' : '' ?> <?= $rest % 2 && $i === $total - 1 ? 'is-wide' : '' ?> <?= $i >= $limit ? 'is-off' : '' ?>" data-cat="<?= e($p['category']) ?>" data-open="<?= e($p['id']) ?>">
         <span class="card-photo relative block overflow-hidden bg-sand">
           <img src="<?= e(img_url($p['images'][0])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" class="absolute inset-0 size-full object-cover group-hover:scale-[1.04] transition duration-[900ms] ease-out">
           <?php if (count($p['images']) > 1): ?><span class="absolute top-3 right-3 rounded-full bg-cream/90 text-ink text-xs font-semibold px-3 py-1"><?= count($p['images']) ?> fotos</span><?php endif; ?>
@@ -348,35 +350,34 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
       </button>
       <?php endforeach; ?>
     </div>
+    <div id="moreBox" class="mt-10 lg:mt-14 text-center <?= count($gallery) > $limit ? '' : 'hidden' ?>">
+      <button type="button" id="moreBtn" data-step="<?= $limit ?>" class="inline-flex items-center justify-center rounded-full border border-ink/40 px-7 py-4 font-semibold hover:bg-ink hover:text-cream transition">Ver mais trabalhos</button>
+    </div>
   </div>
 </section>
 
 <!-- ============ EMPRESA (escuro) ============ -->
-<section id="empresa" class="py-24 lg:py-32 bg-ink-2">
-  <div class="mx-auto max-w-7xl px-5 lg:px-8 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-    <div class="lg:col-span-5 relative reveal">
-      <?php if (setting('about_image')): ?>
-      <img src="<?= e(img_url(setting('about_image'))) ?>" alt="Ambiente decorado pela <?= e($company) ?>" loading="lazy" class="w-full aspect-[4/5] object-cover rounded-t-[999px]">
+<?php $photo = img_url(setting('about_image')); ?>
+<section id="empresa" class="py-20 lg:py-28 bg-ink-2">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <?php if ($photo !== ''): ?>
+      <img src="<?= e($photo) ?>" alt="<?= e($company) ?>: loja e equipe" loading="lazy" class="lg:col-span-6 self-center w-full aspect-[4/3] object-cover reveal">
       <?php endif; ?>
-      <div class="absolute -bottom-6 -right-4 sm:-right-8 bg-clay text-ink p-6 max-w-[16rem]">
-        <p class="font-semibold mb-1">Loja física</p>
-        <p class="text-sm leading-relaxed"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></p>
+      <div class="<?= $photo !== '' ? 'lg:col-span-6' : 'lg:col-span-7' ?> reveal">
+        <h2 class="<?= $h2 ?> mb-7"><?= e(soft_case(setting('about_title'))) ?></h2>
+        <div class="text-lg text-cream/75 leading-relaxed max-w-2xl"><?= nl(setting('about_text')) ?></div>
       </div>
-    </div>
-    <div class="lg:col-span-7 reveal">
-      <h2 class="<?= $h2 ?> mb-8"><?= e(soft_case(setting('about_title'))) ?></h2>
-      <div class="text-lg text-cream/70 leading-relaxed space-y-4"><?= nl(setting('about_text')) ?></div>
-      <?php if (setting('about_quote')): ?>
-      <blockquote class="mt-10 border-l-2 border-clay pl-6">
-        <p class="font-display text-2xl leading-snug">“<?= e(setting('about_quote')) ?>”</p>
-        <footer class="text-sm text-cream/50 mt-3">— <?= e($company) ?></footer>
-      </blockquote>
-      <?php endif; ?>
-      <ul class="mt-10 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-cream/80">
-        <?php foreach (['Visita técnica e medição no local', 'Amostras de tecidos e modelos', 'Produção sob medida', 'Instalação com equipe própria', 'Manutenção de cortinas, persianas e toldos', 'Atendimento em Itanhaém e região'] as $item): ?>
-        <li class="flex items-start gap-3"><svg class="size-5 mt-0.5 text-clay shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><?= e($item) ?></li>
+      <ul class="self-end border-t border-white/15 <?= $photo !== '' ? 'lg:col-span-12 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-x-8' : 'lg:col-span-4 lg:col-start-9' ?> reveal">
+        <?php foreach (['Visita técnica e medição no local', 'Amostras de tecidos e modelos', 'Instalação com equipe própria', 'Manutenção e conserto'] as $item): ?>
+        <li class="border-b border-white/15 py-3.5 text-cream/90"><?= e($item) ?></li>
         <?php endforeach; ?>
       </ul>
+    </div>
+    <div class="mt-12 lg:mt-16 bg-clay text-ink px-6 py-6 lg:px-8 flex flex-col lg:flex-row lg:items-center gap-x-10 gap-y-4 reveal">
+      <p class="font-display text-2xl whitespace-nowrap">Visite a loja</p>
+      <p class="lg:flex-1 font-medium leading-relaxed"><?= e(setting('address')) ?>, <?= e(preg_replace('/[\s,]*\d{5}-?\d{3}\s*$/', '', setting('city'))) ?><br><?= e(setting('hours')) ?></p>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=<?= e(rawurlencode($mapQuery)) ?>" target="_blank" rel="noopener" class="self-start lg:self-auto inline-flex items-center gap-2 min-h-11 rounded-full bg-ink text-cream px-6 font-semibold whitespace-nowrap hover:bg-ink-3 transition">Como chegar <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>

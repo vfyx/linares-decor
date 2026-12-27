@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'save_settings': {
             $s = load_data('settings');
             $fields = ['company','tagline','whatsapp','phone','email','address','city','hours','instagram','facebook','region',
-                'hero_title_1','hero_title_2','hero_subtitle','about_title','about_text','about_quote',
+                'hero_title_1','hero_title_2','hero_subtitle','about_title','about_text',
                 'notice','wa_default_message'];
             foreach ($fields as $f) $s[$f] = post($f);
             $s['whatsapp'] = preg_replace('/\D/', '', $s['whatsapp']);
@@ -324,7 +324,7 @@ function field(string $label, string $name, string $value, string $cls, string $
       <label class="block border border-dashed border-white/25 hover:border-clay p-6 text-center cursor-pointer transition">
         <input id="newImages" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="sr-only">
         <span class="label-mono">+ Adicionar fotos</span>
-        <span class="block text-xs text-stone mt-1">JPG, PNG ou WEBP, até 8 MB cada</span>
+        <span class="block text-xs text-stone mt-1">JPG, PNG ou WEBP. Pode ser direto do celular: fotos grandes são reduzidas sozinhas.</span>
       </label>
       <div id="newPreview" class="grid grid-cols-3 gap-2 mt-3"></div>
 
@@ -489,9 +489,9 @@ function field(string $label, string $name, string $value, string $cls, string $
       <p class="md:col-span-2 font-display text-xl font-bold">Sobre a empresa</p>
       <div class="md:col-span-2"><?= field('Título', 'about_title', $s['about_title'] ?? '', $input) ?></div>
       <div class="md:col-span-2"><?= field('Texto', 'about_text', $s['about_text'] ?? '', $input, 'textarea') ?></div>
-      <div class="md:col-span-2"><?= field('Frase em destaque', 'about_quote', $s['about_quote'] ?? '', $input) ?></div>
       <div class="md:col-span-2">
-        <p class="label-mono text-stone mb-2">Foto</p>
+        <p class="label-mono text-stone mb-1">Foto da loja ou da equipe</p>
+        <p class="text-xs text-stone mb-3">Ex.: fachada, equipe ou uma instalação em andamento. Sem foto, a seção mostra só o texto.</p>
         <div class="flex flex-wrap items-center gap-4">
           <?php if (!empty($s['about_image'])): ?><img src="<?= e(admin_img($s['about_image'])) ?>" alt="" class="h-24 aspect-[4/5] object-cover"><?php endif; ?>
           <input type="file" name="about_image" accept="image/jpeg,image/png,image/webp" class="text-sm file:mr-3 file:border-0 file:bg-cream file:text-ink file:px-4 file:py-2 file:font-mono file:text-xs file:uppercase">
@@ -532,16 +532,43 @@ function field(string $label, string $name, string $value, string $cls, string $
     markCover();
   });
   markCover();
-  document.getElementById('newImages')?.addEventListener('change', e => {
-    const box = document.getElementById('newPreview');
-    box.innerHTML = '';
-    [...e.target.files].forEach(f => {
-      const img = document.createElement('img');
-      img.src = URL.createObjectURL(f);
-      img.className = 'aspect-square object-cover w-full';
-      box.append(img);
-    });
-  });
+
+  // Reduz as fotos no próprio aparelho antes de enviar: vai mais rápido e não esbarra no limite da hospedagem.
+  const MAX_SIDE = 2000;
+  const shrink = async (file) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const ratio = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+      if (ratio === 1 && file.size < 1500000) return file;
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * ratio); c.height = Math.round(bmp.height * ratio);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+      return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch { return file; } // se o navegador não conseguir, envia a original e o servidor resolve
+  };
+  document.querySelectorAll('input[type=file]').forEach(input => input.addEventListener('change', async () => {
+    const btn = [...input.form.querySelectorAll('button')].find(b => b.type === 'submit');
+    const label = btn?.textContent;
+    if (btn) { btn.disabled = true; btn.textContent = 'Preparando fotos...'; }
+    const dt = new DataTransfer();
+    for (const f of input.files) dt.items.add(await shrink(f));
+    input.files = dt.files;
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+    if (input.id === 'newImages') {
+      const box = document.getElementById('newPreview');
+      box.innerHTML = '';
+      [...input.files].forEach(f => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        img.className = 'aspect-square object-cover w-full';
+        box.append(img);
+      });
+    }
+  }));
 </script>
 </body>
 </html>

@@ -24,7 +24,7 @@ uploads/             Fotos enviadas pelo painel
 ## Rodar no computador
 
 ```
-php -S 127.0.0.1:8093 -t linares-decor
+php -d upload_max_filesize=16M -d post_max_size=128M -S 127.0.0.1:8093 -t linares-decor
 ```
 Depois abra http://127.0.0.1:8093
 
@@ -41,5 +41,5 @@ As fotos que vêm de exemplo são do Instagram da Linares Decor (@linares_decor)
 ## Observações técnicas
 
 - Os dados ficam em `data/*.json.php`, que o navegador não consegue abrir mesmo em servidores sem `.htaccess`.
-- `uploads/.htaccess` impede executar scripts enviados; o painel aceita só JPG, PNG e WEBP até 8 MB e reduz fotos grandes para 2000 px.
+- `uploads/.htaccess` impede executar scripts enviados; o painel aceita só JPG, PNG e WEBP até 16 MB e reduz fotos grandes para 2000 px, já no aparelho de quem envia. O arquivo `.user.ini` pede esses limites à hospedagem.
 - O Tailwind é carregado via CDN (`@tailwindcss/browser`). Para máxima performance em produção, dá para gerar um CSS compilado com o Tailwind CLI.

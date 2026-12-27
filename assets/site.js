@@ -37,22 +37,35 @@
   });
   if (waFloat) $$('#inicio, #contato, body > footer').forEach(el => waIo.observe(el));
 
-  /* Filtro da galeria */
-  const cards = $$('.project-card');
-  $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
-    $$('.filter-btn').forEach(b => {
-      b.classList.toggle('is-active', b === btn);
-      b.setAttribute('aria-pressed', String(b === btn));
-    });
-    const f = btn.dataset.filter;
-    const shown = cards.filter(c => f === 'all' || c.dataset.cat === f);
+  /* Galeria: filtro e "Ver mais" */
+  const cards = $$('.project-card'), moreBtn = $('#moreBtn');
+  const pageSize = Number(moreBtn?.dataset.step) || 9;
+  let filter = 'all', limit = pageSize;
+  const drawGallery = () => {
+    const match = cards.filter(c => filter === 'all' || c.dataset.cat === filter);
+    const shown = match.slice(0, limit);
     // Mesma regra do PHP: o primeiro fica grande a partir de 3; no celular, o que sobra ocupa a linha.
     const big = shown.length >= 3, rest = big ? shown.length - 1 : shown.length;
     cards.forEach(c => { c.classList.toggle('is-off', !shown.includes(c)); c.classList.remove('is-big', 'is-wide'); });
     shown.forEach(c => c.classList.add('in'));
     if (big) shown[0].classList.add('is-big');
     if (rest % 2) shown[shown.length - 1].classList.add('is-wide');
+    $('#moreBox')?.classList.toggle('hidden', match.length <= limit);
+    return shown;
+  };
+  $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+    $$('.filter-btn').forEach(b => {
+      b.classList.toggle('is-active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+    filter = btn.dataset.filter; limit = pageSize;
+    drawGallery();
   }));
+  moreBtn?.addEventListener('click', () => {
+    const before = limit;
+    limit += pageSize;
+    drawGallery()[before]?.focus({ preventScroll: true });
+  });
 
   /* Lightbox */
   const lb = $('#lightbox');
