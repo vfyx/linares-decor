@@ -103,8 +103,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   <?php endfor; ?>
   @media (min-width: 1024px) { #mobileMenu { display: none; } }
   body:has(.menu-open) #waFloat { opacity: 0; pointer-events: none; }
-  #waFloat { transition: opacity .25s, visibility .25s; }
-  #waFloat.wa-off { opacity: 0; visibility: hidden; }
+  #waFloat { transition: opacity .25s; }
 
   /* Comparador antes/depois */
   .ba { --pos: 50%; }
@@ -205,7 +204,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
     </div>
   </div>
 
-  <div class="relative flex-1 mx-auto w-full max-w-7xl px-5 lg:px-8 flex flex-col justify-end lg:justify-center pb-14 pt-24 lg:py-14">
+  <div class="relative flex-1 mx-auto w-full max-w-7xl px-5 lg:px-8 flex flex-col justify-end lg:justify-center pb-24 pt-20 lg:py-14">
     <div class="lg:w-[calc(52vw-max(2rem,50vw-38rem)-3rem)]">
       <h1 class="font-display font-light leading-[0.95] text-[clamp(3.2rem,10vw,8.6rem)] lg:text-[clamp(4.2rem,6.5vw,6.1rem)] reveal">
         <?= e(soft_case(setting('hero_title_1', 'Seu ambiente,'))) ?><br>
@@ -527,7 +526,7 @@ $label = 'text-[15px] font-semibold';
     </div>
   </div>
   <div class="border-t border-white/10">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-3 text-sm text-cream/60">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center gap-x-8 gap-y-1 text-sm text-cream/60">
       <span>© <?= date('Y') ?> <?= e($company) ?></span>
       <a href="admin/" class="inline-flex items-center min-h-11 hover:text-cream">Área administrativa</a>
     </div>
@@ -536,7 +535,7 @@ $label = 'text-[15px] font-semibold';
 
 <!-- WhatsApp flutuante -->
 <a id="waFloat" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-   class="wa-off fixed bottom-5 right-5 z-30 rounded-full shadow-xl">
+   class="fixed bottom-5 right-5 z-30 rounded-full shadow-xl">
   <span class="grid place-items-center size-14 rounded-full bg-wa text-ink hover:brightness-110 transition">
     <svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.3zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.4z"/></svg>
   </span>
