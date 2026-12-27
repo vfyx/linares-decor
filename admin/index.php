@@ -270,7 +270,7 @@ function field(string $label, string $name, string $value, string $cls, string $
         <p class="label-mono text-stone mt-1"><?= e($cats[$p['category']] ?? 'Outros') ?> · <?= count($p['images']) ?> foto(s) · <?= e(date('d/m/Y', strtotime($p['date'] ?? 'now'))) ?></p>
       </div>
       <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_featured"><input type="hidden" name="id" value="<?= e($p['id']) ?>">
-        <button title="Destaque na página inicial" class="label-mono px-3 py-2 border <?= !empty($p['featured']) ? 'border-clay text-clay' : 'border-white/15 text-cream/40' ?>">★ <span class="hidden sm:inline">Destaque</span></button>
+        <button title="Aparece primeiro na galeria" class="label-mono px-3 py-2 border <?= !empty($p['featured']) ? 'border-clay text-clay' : 'border-white/15 text-cream/40' ?>">★ <span class="hidden sm:inline">Destaque</span></button>
       </form>
       <a href="?p=project&id=<?= e($p['id']) ?>" class="<?= $btnGhost ?>">Editar</a>
     </div>
@@ -302,7 +302,7 @@ function field(string $label, string $name, string $value, string $cls, string $
       <?= field('Descrição', 'description', $p['description'], $input, 'textarea') ?>
       <label class="flex items-center gap-3 cursor-pointer">
         <input type="checkbox" name="featured" value="1" <?= !empty($p['featured']) ? 'checked' : '' ?> class="size-5 accent-[#b8794f]">
-        <span>Mostrar em <strong>destaque</strong> na página inicial</span>
+        <span><strong>Destaque</strong>: aparece primeiro na galeria (o mais recente fica grande)</span>
       </label>
     </div>
 

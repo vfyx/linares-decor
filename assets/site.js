@@ -29,26 +29,29 @@
   }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
-  /* Destaques (slider) */
-  const slides = $$('.feat-slide');
-  let feat = 0;
-  const showFeat = (i) => {
-    feat = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => s.classList.toggle('hidden', k !== feat));
-    const idx = $('#featIdx'); if (idx) idx.textContent = String(feat + 1);
-  };
-  $('#featPrev')?.addEventListener('click', () => showFeat(feat - 1));
-  $('#featNext')?.addEventListener('click', () => showFeat(feat + 1));
+  /* Botão flutuante: some onde a página já mostra um botão de WhatsApp (topo, contato e rodapé) */
+  const waFloat = $('#waFloat'), covered = new Set();
+  const waIo = new IntersectionObserver(entries => {
+    entries.forEach(en => covered[en.isIntersecting ? 'add' : 'delete'](en.target));
+    waFloat.classList.toggle('wa-off', covered.size > 0);
+  });
+  if (waFloat) $$('#inicio, #contato, body > footer').forEach(el => waIo.observe(el));
 
   /* Filtro da galeria */
+  const cards = $$('.project-card');
   $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
-    $$('.filter-btn').forEach(b => b.classList.toggle('is-active', b === btn));
-    const f = btn.dataset.filter;
-    $$('.project-card').forEach(card => {
-      const show = f === 'all' || card.dataset.cat === f;
-      card.classList.toggle('hidden', !show);
-      if (show) card.classList.add('in');
+    $$('.filter-btn').forEach(b => {
+      b.classList.toggle('is-active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
     });
+    const f = btn.dataset.filter;
+    const shown = cards.filter(c => f === 'all' || c.dataset.cat === f);
+    // Mesma regra do PHP: o primeiro fica grande a partir de 3; no celular, o que sobra ocupa a linha.
+    const big = shown.length >= 3, rest = big ? shown.length - 1 : shown.length;
+    cards.forEach(c => { c.classList.toggle('is-off', !shown.includes(c)); c.classList.remove('is-big', 'is-wide'); });
+    shown.forEach(c => c.classList.add('in'));
+    if (big) shown[0].classList.add('is-big');
+    if (rest % 2) shown[shown.length - 1].classList.add('is-wide');
   }));
 
   /* Lightbox */

@@ -6,13 +6,18 @@ $services = load_data('services');
 usort($services, fn($a, $b) => ($a['order'] ?? 0) <=> ($b['order'] ?? 0));
 $projects = load_data('projects');
 usort($projects, fn($a, $b) => strcmp($b['date'] ?? '', $a['date'] ?? ''));
-$featured = array_values(array_filter($projects, fn($p) => !empty($p['featured']) && !empty($p['images'])));
-if (!$featured) $featured = array_slice(array_values(array_filter($projects, fn($p) => !empty($p['images']))), 0, 3);
+// Na galeria, os trabalhos marcados como destaque vêm primeiro (o primeiro de todos aparece grande).
+usort($projects, fn($a, $b) => (int) !empty($b['featured']) <=> (int) !empty($a['featured']));
+$gallery = array_values(array_filter($projects, fn($p) => !empty($p['images'])));
+// As manutenções ficam juntas em uma faixa; os demais serviços ganham cartão com foto.
+$isRepair = fn($sv) => (bool) preg_match('/manuten|conserto/iu', $sv['title']);
+$repairs = array_values(array_filter($services, $isRepair));
+$mainServices = array_values(array_filter($services, fn($sv) => !$isRepair($sv)));
 $beforeAfter = array_values(array_filter($projects, fn($p) => !empty($p['before']) && !empty($p['images'])));
 $testimonials = load_data('testimonials');
 $cats = categories();
 $catCount = [];
-foreach ($projects as $p) $catCount[$p['category']] = ($catCount[$p['category']] ?? 0) + 1;
+foreach ($gallery as $p) $catCount[$p['category']] = ($catCount[$p['category']] ?? 0) + 1;
 
 $waDefault = setting('wa_default_message', 'Olá! Vim pelo site e gostaria de fazer um orçamento.');
 $company = setting('company', 'Linares Decor');
@@ -25,21 +30,11 @@ function soft_case(string $t): string
     return ($t !== '' && $t === mb_strtoupper($t)) ? mb_convert_case(mb_strtolower($t), MB_CASE_TITLE) : $t;
 }
 
-/** Ícone de traço fino para cada tipo de serviço, escolhido pelo título. */
-function service_icon(string $title): string
+/** Local do trabalho. "Litoral Sul" vale para todos, então só aparece quando há bairro ou cidade. */
+function place(array $p): string
 {
-    $t = mb_strtolower($title);
-    $paths = match (true) {
-        str_contains($t, 'manuten') || str_contains($t, 'conserto') =>
-            '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-        str_contains($t, 'persiana') =>
-            '<path d="M3 3.5h18"/><path d="M4.5 7h15M4.5 10.5h15M4.5 14h15M4.5 17.5h15"/><path d="M18 3.5v14"/><circle cx="18" cy="19.6" r="1.1"/>',
-        str_contains($t, 'toldo') =>
-            '<path d="M2.5 4h19"/><path d="M3 4l2 7h14l2-7"/><path d="M5 11q1.75 2.6 3.5 0q1.75 2.6 3.5 0q1.75 2.6 3.5 0q1.75 2.6 3.5 0"/><path d="M8 4l1 7M16 4l-1 7M12 4v7"/>',
-        default =>
-            '<path d="M2 3.5h20"/><path d="M4 3.5v17h3.5C8 14 9.5 8 11 3.5"/><path d="M20 3.5v17h-3.5C16 14 14.5 8 13 3.5"/><path d="M6 7v10M18 7v10"/>',
-    };
-    return '<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths . '</svg>';
+    $l = trim($p['location'] ?? '');
+    return preg_match('/^litoral\b/iu', $l) ? '' : $l;
 }
 
 // Alterna fundo claro/escuro nas seções opcionais do fim da página.
@@ -52,7 +47,7 @@ $jsProjects = array_map(fn($p) => [
     'title' => $p['title'],
     'category' => $p['category'],
     'categoryLabel' => $cats[$p['category']] ?? 'Outros',
-    'location' => $p['location'] ?? '',
+    'location' => place($p),
     'description' => $p['description'] ?? '',
     'images' => array_map('img_url', $p['images'] ?? []),
 ], $projects);
@@ -95,7 +90,6 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   .kenburns { animation: kenburns 9s ease-out both; }
   .grain::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.06;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .no-scrollbar::-webkit-scrollbar { display:none; } .no-scrollbar { scrollbar-width:none; }
 
   /* Cortina de abertura */
   #curtain { display: none; }
@@ -133,7 +127,8 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   <?php endfor; ?>
   @media (min-width: 1024px) { #mobileMenu { display: none; } }
   body:has(.menu-open) #waFloat { opacity: 0; pointer-events: none; }
-  #waFloat { transition: opacity .25s; }
+  #waFloat { transition: opacity .25s, visibility .25s; }
+  #waFloat.wa-off { opacity: 0; visibility: hidden; }
 
   /* Comparador antes/depois */
   .ba { --pos: 50%; }
@@ -160,7 +155,7 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
 <?php endif; ?>
 
 <!-- ============ CABEÇALHO ============ -->
-<header id="topo" class="sticky top-0 z-40 border-b border-white/10 bg-ink/85 backdrop-blur-md">
+<header id="topo" class="sticky top-0 z-40 border-b border-white/10 bg-ink">
   <div class="mx-auto max-w-7xl px-5 lg:px-8 h-16 flex items-center justify-between gap-6">
     <a href="#inicio" class="hover:opacity-85 transition" aria-label="<?= e($company) ?> — início">
       <?= logo_full($company) ?>
@@ -244,10 +239,10 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
     <div class="mt-10 grid lg:grid-cols-12 gap-10 items-end">
       <p class="lg:col-span-5 text-lg text-cream/80 leading-relaxed reveal"><?= e(setting('hero_subtitle')) ?></p>
       <div class="lg:col-span-7 flex flex-col sm:flex-row lg:justify-end gap-3 reveal">
-        <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-7 py-4 font-semibold hover:brightness-110 transition">
+        <a href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-4 sm:px-7 py-4 font-semibold hover:brightness-110 transition">
           <?= $waIcon ?> Pedir orçamento no WhatsApp
         </a>
-        <a href="#trabalhos" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full border border-cream/40 px-7 py-4 font-medium hover:bg-cream hover:text-ink transition">
+        <a href="#trabalhos" class="inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full border border-cream/40 px-4 sm:px-7 py-4 font-medium hover:bg-cream hover:text-ink transition">
           Ver trabalhos feitos <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -266,22 +261,19 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <?php foreach ($services as $sv): ?>
+      <?php foreach ($mainServices as $sv): ?>
       <article class="group bg-white flex flex-col shadow-[0_1px_0_rgba(0,0,0,.04),0_20px_40px_-28px_rgba(40,25,15,.35)] reveal">
-        <div class="relative">
-          <div class="aspect-[4/3] overflow-hidden bg-sand">
-            <?php if (!empty($sv['image'])): ?>
-            <img src="<?= e(img_url($sv['image'])) ?>" alt="<?= e($sv['title']) ?>" loading="lazy" class="size-full object-cover group-hover:scale-105 transition duration-700">
-            <?php endif; ?>
-          </div>
-          <span class="absolute -bottom-6 left-7 size-12 rounded-full bg-ink text-cream grid place-items-center ring-4 ring-white group-hover:bg-clay group-hover:text-ink transition"><?= service_icon($sv['title']) ?></span>
+        <div class="aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-sand">
+          <?php if (!empty($sv['image'])): ?>
+          <img src="<?= e(img_url($sv['image'])) ?>" alt="<?= e($sv['title']) ?>" loading="lazy" class="size-full object-cover group-hover:scale-105 transition duration-700">
+          <?php endif; ?>
         </div>
-        <div class="px-7 pt-11 pb-7 flex flex-col flex-1">
+        <div class="px-6 pt-6 pb-3 sm:px-7 sm:pt-7 flex flex-col flex-1">
           <p class="text-sm text-ink/65 mb-2"><?= e($sv['subtitle'] ?? '') ?></p>
           <h3 class="font-display text-[1.7rem] leading-tight mb-3"><?= e($sv['title']) ?></h3>
           <p class="text-ink/65 leading-relaxed flex-1"><?= e($sv['text'] ?? '') ?></p>
           <a href="<?= e(wa_link('Olá, Linares Decor! Gostaria de um orçamento de ' . mb_strtolower($sv['title']) . '.')) ?>" target="_blank" rel="noopener"
-             class="mt-6 inline-flex items-center justify-between border-t border-ink/10 pt-5 text-sm font-semibold group-hover:text-clay-dark transition">
+             class="mt-5 flex items-center gap-2 border-t border-ink/10 py-4 font-semibold group-hover:text-clay-dark transition">
             Orçar <?= e(mb_strtolower($sv['title'])) ?> <span class="transition group-hover:translate-x-1">→</span>
           </a>
         </div>
@@ -291,43 +283,26 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
   </div>
 </section>
 
-<?php if ($featured): ?>
-<!-- ============ DESTAQUES (escuro) ============ -->
-<section class="py-24 lg:py-32 bg-ink" id="destaques">
-  <div class="mx-auto max-w-7xl px-5 lg:px-8">
-    <div class="flex flex-wrap items-end justify-between gap-6 mb-12 reveal">
-      <div>
-        <h2 class="<?= $h2 ?>">Projetos entregues</h2>
-      </div>
-      <div class="flex items-center gap-4">
-        <span class="text-sm text-cream/70"><span id="featIdx">1</span> de <?= count($featured) ?></span>
-        <button id="featPrev" class="size-12 grid place-items-center rounded-full border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Anterior">←</button>
-        <button id="featNext" class="size-12 grid place-items-center rounded-full border border-white/20 hover:bg-cream hover:text-ink transition" aria-label="Próximo">→</button>
-      </div>
+<?php if ($repairs): ?>
+<!-- ============ MANUTENÇÃO (faixa escura) ============ -->
+<section id="manutencao" class="py-14 lg:py-20 bg-ink">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12">
+    <div class="lg:col-span-4 reveal">
+      <h2 class="font-display font-light text-3xl sm:text-4xl leading-tight">Já tem e precisa de conserto?</h2>
+      <p class="mt-4 text-cream/70 leading-relaxed">Também fazemos a manutenção. Mande uma foto do problema pelo WhatsApp.</p>
     </div>
-
-    <div id="featTrack" class="relative">
-      <?php foreach ($featured as $i => $p): ?>
-      <article class="feat-slide grid lg:grid-cols-12 gap-0 bg-ink-2 <?= $i ? 'hidden' : '' ?>" data-index="<?= $i ?>">
-        <button type="button" class="lg:col-span-7 relative aspect-[4/3] lg:aspect-auto lg:min-h-[540px] overflow-hidden group" data-open="<?= e($p['id']) ?>" aria-label="Ver fotos de <?= e($p['title']) ?>">
-          <img src="<?= e(img_url($p['images'][0])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" class="absolute inset-0 size-full object-cover group-hover:scale-105 transition duration-700">
-          <span class="absolute bottom-4 left-4 rounded-full bg-ink/75 backdrop-blur text-sm px-4 py-1.5"><?= count($p['images']) ?> foto<?= count($p['images']) > 1 ? 's' : '' ?> · ampliar</span>
-        </button>
-        <div class="lg:col-span-5 p-8 lg:p-12 flex flex-col">
-          <div class="flex items-center gap-2 text-sm text-cream/60 mb-8">
-            <span class="size-2 rounded-full bg-wa"></span> Concluído · <?= e($cats[$p['category']] ?? 'Outros') ?>
-          </div>
-          <p class="text-sm text-cream/70 mb-3"><?= e($p['location'] ?? '') ?></p>
-          <h3 class="font-display text-3xl lg:text-[2.6rem] leading-[1.08] mb-6"><?= e($p['title']) ?></h3>
-          <p class="text-cream/70 leading-relaxed"><?= e($p['description'] ?? '') ?></p>
-          <div class="mt-auto pt-10 flex flex-col sm:flex-row gap-3">
-            <button type="button" data-open="<?= e($p['id']) ?>" class="flex-1 whitespace-nowrap rounded-full border border-cream/30 px-5 py-3.5 font-medium hover:bg-cream hover:text-ink transition">Ver fotos</button>
-            <a href="<?= e(wa_link('Olá! Vi o trabalho "' . $p['title'] . '" no site e quero um orçamento parecido.')) ?>" target="_blank" rel="noopener" class="flex-1 text-center whitespace-nowrap rounded-full bg-cream text-ink px-5 py-3.5 font-semibold hover:bg-clay transition">Quero um igual</a>
-          </div>
-        </div>
-      </article>
+    <ul class="lg:col-span-8 border-t border-white/15 reveal">
+      <?php foreach ($repairs as $sv): ?>
+      <li class="border-b border-white/15">
+        <a href="<?= e(wa_link('Olá, Linares Decor! Preciso de ' . mb_strtolower($sv['title']) . '.')) ?>" target="_blank" rel="noopener"
+           class="group grid sm:grid-cols-[13rem_1fr_auto] items-baseline gap-x-6 gap-y-1 py-5">
+          <span class="font-display text-2xl group-hover:text-clay-light transition"><?= e(preg_replace('/^(manutenção|conserto)\s+d[eao]s?\s+/iu', '', $sv['title'])) ?></span>
+          <span class="text-cream/70"><?= e(($sv['subtitle'] ?? '') ?: ($sv['text'] ?? '')) ?></span>
+          <span class="mt-1 sm:mt-0 font-semibold text-clay-light whitespace-nowrap">Pedir conserto <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
       <?php endforeach; ?>
-    </div>
+    </ul>
   </div>
 </section>
 <?php endif; ?>
@@ -342,30 +317,34 @@ $h2 = 'font-display font-light text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.
       <p class="lg:col-span-4 lg:col-start-9 self-end text-ink/60 leading-relaxed reveal">Clique em um trabalho para ver todas as fotos. Gostou? Peça um orçamento parecido direto pelo WhatsApp.</p>
     </div>
 
-    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-10 reveal" role="tablist" aria-label="Filtrar por categoria">
-      <button class="filter-btn is-active shrink-0 rounded-full border border-ink/20 px-5 py-2.5 text-sm font-medium transition" data-filter="all">Todos <span class="opacity-50"><?= count($projects) ?></span></button>
+    <?php $filter = 'filter-btn flex-auto sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-ink/25 px-2.5 sm:px-5 text-sm font-medium transition'; ?>
+    <div class="flex flex-wrap gap-1.5 sm:gap-2 mb-8 lg:mb-10 reveal" role="group" aria-label="Filtrar por categoria">
+      <button class="<?= $filter ?> is-active" data-filter="all" aria-pressed="true">Todos <span class="hidden sm:inline opacity-60"><?= count($gallery) ?></span></button>
       <?php foreach ($cats as $key => $label): if (empty($catCount[$key])) continue; ?>
-      <button class="filter-btn shrink-0 rounded-full border border-ink/20 px-5 py-2.5 text-sm font-medium transition" data-filter="<?= e($key) ?>"><?= e($label) ?> <span class="opacity-50"><?= $catCount[$key] ?></span></button>
+      <button class="<?= $filter ?>" data-filter="<?= e($key) ?>" aria-pressed="false"><?= e($label) ?> <span class="hidden sm:inline opacity-60"><?= $catCount[$key] ?></span></button>
       <?php endforeach; ?>
     </div>
 
-    <?php if (!$projects): ?>
+    <?php if (!$gallery): ?>
       <p class="text-ink/50 border border-dashed border-ink/15 p-12 text-center">Em breve, fotos dos nossos trabalhos.</p>
     <?php endif; ?>
 
-    <div id="grid" class="grid items-start sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-      <?php foreach ($projects as $p): if (empty($p['images'])) continue; ?>
-      <button type="button" class="project-card group text-left reveal" data-cat="<?= e($p['category']) ?>" data-open="<?= e($p['id']) ?>">
-        <div class="relative aspect-[4/5] overflow-hidden bg-sand">
-          <img src="<?= e(img_url($p['images'][0])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" class="size-full object-cover group-hover:scale-[1.06] transition duration-[900ms] ease-out">
-          <div class="absolute inset-0 bg-ink/0 group-hover:bg-ink/35 transition duration-500"></div>
-          <span class="absolute inset-0 m-auto size-24 rounded-full bg-cream/95 text-ink grid place-items-center text-sm font-semibold scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition duration-500">Ver fotos</span>
-          <?php if (count($p['images']) > 1): ?><span class="absolute top-4 right-4 rounded-full bg-cream/90 text-ink text-xs font-semibold px-3 py-1"><?= count($p['images']) ?> fotos</span><?php endif; ?>
-        </div>
-        <div class="pt-5">
-          <p class="text-sm text-ink/70 mb-1.5"><?= e($cats[$p['category']] ?? 'Outros') ?><?php if (!empty($p['location'])): ?> · <?= e($p['location']) ?><?php endif; ?></p>
-          <h3 class="font-display text-2xl leading-snug group-hover:text-clay-dark transition"><?= e($p['title']) ?></h3>
-        </div>
+    <?php
+    // O primeiro trabalho aparece grande. No celular são 2 colunas, e o último ocupa a linha toda quando sobra sozinho.
+    $total = count($gallery);
+    $rest = $total >= 3 ? $total - 1 : $total;
+    ?>
+    <div id="grid" class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10">
+      <?php foreach ($gallery as $i => $p): ?>
+      <button type="button" class="project-card group reveal <?= $total >= 3 && $i === 0 ? 'is-big' : '' ?> <?= $rest % 2 && $i === $total - 1 ? 'is-wide' : '' ?>" data-cat="<?= e($p['category']) ?>" data-open="<?= e($p['id']) ?>">
+        <span class="card-photo relative block overflow-hidden bg-sand">
+          <img src="<?= e(img_url($p['images'][0])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" class="absolute inset-0 size-full object-cover group-hover:scale-[1.04] transition duration-[900ms] ease-out">
+          <?php if (count($p['images']) > 1): ?><span class="absolute top-3 right-3 rounded-full bg-cream/90 text-ink text-xs font-semibold px-3 py-1"><?= count($p['images']) ?> fotos</span><?php endif; ?>
+        </span>
+        <span class="block pt-3 lg:pt-4">
+          <span class="block text-sm text-ink/70 mb-1"><?= e($cats[$p['category']] ?? 'Outros') ?><?= place($p) !== '' ? ' · ' . e(place($p)) : '' ?></span>
+          <span class="card-title block font-display leading-snug group-hover:text-clay-dark transition"><?= e($p['title']) ?></span>
+        </span>
       </button>
       <?php endforeach; ?>
     </div>
@@ -496,12 +475,12 @@ $label = 'text-[15px] font-semibold';
       <p class="<?= $cd ? 'text-cream/65' : 'text-ink/65' ?> text-lg leading-relaxed mb-10">Preencha e envie: a mensagem abre pronta no WhatsApp da <?= e($company) ?>.</p>
 
       <dl class="divide-y <?= $cd ? 'divide-white/10 border-white/10' : 'divide-ink/10 border-ink/10' ?> border-y">
-        <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">WhatsApp</dt><dd class="col-span-2"><a class="font-semibold hover:text-clay" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener"><?= e(setting('phone')) ?></a></dd></div>
+        <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">WhatsApp</dt><dd class="col-span-2"><a class="inline-block py-2.5 -my-2.5 font-semibold hover:text-clay" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener"><?= e(setting('phone')) ?></a></dd></div>
         <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">Endereço</dt><dd class="col-span-2"><?= e(setting('address')) ?><br><?= e(setting('city')) ?></dd></div>
         <div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">Horário</dt><dd class="col-span-2"><?= e(setting('hours')) ?></dd></div>
         <?php if (setting('email')): ?><div class="py-4 grid grid-cols-3 gap-4"><dt class="text-sm opacity-70 pt-0.5">E-mail</dt><dd class="col-span-2"><a class="hover:text-clay" href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></dd></div><?php endif; ?>
       </dl>
-      <?php $pill = 'rounded-full border px-5 py-2.5 text-sm font-medium transition ' . ($cd ? 'border-white/25 hover:bg-cream hover:text-ink' : 'border-ink/25 hover:bg-ink hover:text-cream'); ?>
+      <?php $pill = 'inline-flex items-center min-h-11 rounded-full border px-5 text-sm font-medium transition ' . ($cd ? 'border-white/25 hover:bg-cream hover:text-ink' : 'border-ink/25 hover:bg-ink hover:text-cream'); ?>
       <div class="flex flex-wrap gap-3 mt-8">
         <a href="https://www.google.com/maps/dir/?api=1&destination=<?= e(rawurlencode($mapQuery)) ?>" target="_blank" rel="noopener" class="<?= $pill ?>">Como chegar</a>
         <a href="tel:+<?= e(wa_number()) ?>" class="<?= $pill ?>">Ligar</a>
@@ -511,7 +490,7 @@ $label = 'text-[15px] font-semibold';
     </div>
 
     <div class="lg:col-span-7 space-y-6 reveal">
-      <form id="quoteForm" class="<?= $formBox ?> p-7 sm:p-10 grid sm:grid-cols-2 gap-6">
+      <form id="quoteForm" class="<?= $formBox ?> p-5 min-[375px]:p-7 sm:p-10 grid sm:grid-cols-2 gap-6">
         <p class="sm:col-span-2 font-display text-2xl">Pedido de orçamento</p>
         <label class="block sm:col-span-1">
           <span class="<?= $label ?>">Seu nome</span>
@@ -536,7 +515,7 @@ $label = 'text-[15px] font-semibold';
           <span class="<?= $label ?>">Detalhes (opcional)</span>
           <textarea name="msg" rows="3" class="mt-2 w-full rounded-md bg-transparent border <?= $line ?> px-4 py-3 focus:outline-2 focus:outline-offset-1 focus:outline-clay-dark transition resize-none" placeholder="Quantas janelas, medidas aproximadas, cor desejada..."></textarea>
         </label>
-        <button class="sm:col-span-2 mt-2 inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-7 py-4 font-semibold hover:brightness-110 transition">
+        <button class="sm:col-span-2 mt-2 inline-flex items-center justify-center gap-3 whitespace-nowrap rounded-full bg-wa text-ink px-4 sm:px-7 py-4 font-semibold hover:brightness-110 transition">
           <?= $waIcon ?> Enviar pelo WhatsApp
         </button>
       </form>
@@ -553,40 +532,36 @@ $label = 'text-[15px] font-semibold';
     <div class="md:col-span-5">
       <?= logo_full($company, 'lg') ?>
       <p class="text-cream/80 mt-6">Instalação · Manutenção · Orçamento grátis</p>
-      <p class="text-cream/60 mt-3 max-w-sm"><?= e(setting('tagline')) ?> em <?= e(setting('city')) ?>.</p>
+      <p class="text-cream/60 mt-3 max-w-sm"><?= e(setting('tagline')) ?> em <?= e(preg_replace('/[\s,]*\d{5}-?\d{3}\s*$/', '', setting('city'))) ?>.</p>
     </div>
-    <div class="md:col-span-3 text-cream/60 space-y-3 text-sm">
-      <p class="font-semibold text-cream">Navegação</p>
-      <a class="block hover:text-cream" href="#servicos">Serviços</a>
-      <a class="block hover:text-cream" href="#trabalhos">Trabalhos</a>
-      <a class="block hover:text-cream" href="#empresa">Empresa</a>
-      <a class="block hover:text-cream" href="#contato">Contato</a>
-    </div>
-    <div class="md:col-span-4 text-cream/60 space-y-2 text-sm">
-      <p class="font-semibold text-cream mb-3">Contato</p>
-      <p><?= e(setting('address')) ?> — <?= e(setting('city')) ?></p>
-      <p><?= e(setting('phone')) ?></p>
-      <p><?= e(setting('hours')) ?></p>
+    <?php $fl = 'flex items-center min-h-11 md:min-h-9 hover:text-cream transition'; ?>
+    <nav class="md:col-span-3 text-cream/70" aria-label="Rodapé">
+      <p class="font-semibold text-cream mb-2">Navegação</p>
+      <a class="<?= $fl ?>" href="#servicos">Serviços</a>
+      <a class="<?= $fl ?>" href="#trabalhos">Trabalhos</a>
+      <a class="<?= $fl ?>" href="#empresa">Empresa</a>
+      <a class="<?= $fl ?>" href="#contato">Contato</a>
+    </nav>
+    <div class="md:col-span-4 text-cream/70">
+      <p class="font-semibold text-cream mb-2">Contato</p>
+      <a class="<?= $fl ?>" href="tel:+<?= e(wa_number()) ?>"><?= e(setting('phone')) ?></a>
+      <a class="<?= $fl ?> py-2 leading-relaxed" href="https://www.google.com/maps/dir/?api=1&destination=<?= e(rawurlencode($mapQuery)) ?>" target="_blank" rel="noopener"><?= e(setting('address')) ?>, <?= e(setting('city')) ?></a>
+      <p class="py-2"><?= e(setting('hours')) ?></p>
     </div>
   </div>
   <div class="border-t border-white/10">
-    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-6 flex flex-wrap justify-between gap-3 text-xs text-cream/40">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-3 text-sm text-cream/60">
       <span>© <?= date('Y') ?> <?= e($company) ?></span>
-      <a href="admin/" class="hover:text-cream/70">Área administrativa</a>
+      <a href="admin/" class="inline-flex items-center min-h-11 hover:text-cream">Área administrativa</a>
     </div>
   </div>
 </footer>
 
 <!-- WhatsApp flutuante -->
 <a id="waFloat" href="<?= e(wa_link($waDefault)) ?>" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-   class="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-full bg-ink/90 backdrop-blur border border-white/15 pl-2 pr-2 sm:pr-5 py-2 shadow-2xl hover:border-wa transition group">
-  <span class="relative grid place-items-center size-11 rounded-full bg-wa text-ink">
-    <span class="absolute inset-0 rounded-full bg-wa animate-ping opacity-30"></span>
-    <svg class="size-6 relative" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.3zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.4z"/></svg>
-  </span>
-  <span class="hidden sm:block leading-tight">
-    <span class="block text-sm font-semibold">Fale com a gente</span>
-    <span class="block text-xs text-cream/50">Orçamento grátis</span>
+   class="wa-off fixed bottom-5 right-5 z-30 rounded-full shadow-xl">
+  <span class="grid place-items-center size-14 rounded-full bg-wa text-ink hover:brightness-110 transition">
+    <svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.3zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.4z"/></svg>
   </span>
 </a>
 
@@ -617,6 +592,23 @@ $label = 'text-[15px] font-semibold';
 <style>
   .filter-btn.is-active { background: var(--color-ink); color: var(--color-cream); border-color: var(--color-ink); }
   .filter-btn:not(.is-active):hover { border-color: var(--color-ink); }
+  /* Galeria: um trabalho grande e os outros menores */
+  .project-card { display: flex; flex-direction: column; text-align: left; }
+  .project-card.is-off { display: none; }
+  .card-photo { width: 100%; aspect-ratio: 4 / 5; }
+  .card-title { font-size: 1.125rem; }
+  .project-card.is-big, .project-card.is-wide { grid-column: span 2; }
+  .is-big .card-photo { aspect-ratio: 1; }
+  .is-wide .card-photo { aspect-ratio: 16 / 10; }
+  .is-big .card-title { font-size: 1.6rem; }
+  @media (min-width: 1024px) {
+    .card-photo, .is-wide .card-photo { aspect-ratio: 1; }
+    .card-title { font-size: 1.35rem; }
+    .project-card.is-wide { grid-column: auto; }
+    .project-card.is-big { grid-row: span 2; }
+    .is-big .card-photo { aspect-ratio: auto; flex: 1; }
+    .is-big .card-title { font-size: 2.1rem; }
+  }
 </style>
 <script>
   window.LD = {

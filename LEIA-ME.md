@@ -30,7 +30,7 @@ Depois abra http://127.0.0.1:8093
 
 ## Usando o painel
 
-- **Trabalhos**: adicione fotos de serviços concluídos, escolha categoria, a foto de capa e se aparece em destaque. Se enviar uma **foto de antes** (opcional), o site mostra um comparador “antes e depois” com a capa.
+- **Trabalhos**: adicione fotos de serviços concluídos, escolha categoria, a foto de capa e se é destaque (aparece primeiro na galeria; o destaque mais recente fica grande). Se enviar uma **foto de antes** (opcional), o site mostra um comparador “antes e depois” com a capa.
 - **Serviços**: textos e fotos dos cards de serviço (cortinas, persianas, toldos...).
 - **Depoimentos**: só aparecem no site quando houver pelo menos um.
 - **Informações do site**: WhatsApp, telefone, endereço, horário, textos, fotos do topo e “Sobre”, e o **aviso no topo** (ex.: férias).
